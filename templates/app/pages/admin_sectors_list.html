@@ -1,0 +1,119 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block app_content %}
+<div class="max-w-4xl mx-auto px-6 py-8">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-4 mb-8">
+    <div>
+      <a href="{{ admin_home_url }}"
+         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 mb-2 transition-colors"
+         style="text-decoration:none">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        Administrador
+      </a>
+      <h1 class="text-2xl font-black text-gray-900 tracking-tight">Setores</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        Gerencie os setores da empresa e os usuarios com permissao de criar documentos em cada area.
+      </p>
+    </div>
+    <a href="{{ admin_sector_create_url }}"
+       class="flex items-center gap-2 px-5 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-opacity flex-shrink-0 mt-1"
+       style="text-decoration:none">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      Criar setor
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="flex items-center gap-3 bg-green-50 border border-green-100 rounded-2xl px-4 py-3 mb-4 text-sm font-semibold text-green-700">
+        <i data-lucide="check-circle" class="w-4 h-4 flex-shrink-0"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if sectors %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm overflow-hidden">
+
+      <!-- Cabeçalho -->
+      <div class="grid px-5 py-3 bg-gray-50 border-b border-gray-100 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400"
+           style="grid-template-columns: 1.8fr 2fr 80px 100px 100px 100px">
+        <span>Setor</span>
+        <span>Descricao</span>
+        <span>Ordem</span>
+        <span>Membros</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+
+      {% for sector in sectors %}
+        <div class="grid items-center px-5 py-4 border-b border-gray-50 hover:bg-gray-50/60 transition-colors last:border-b-0"
+             style="grid-template-columns: 1.8fr 2fr 80px 100px 100px 100px">
+
+          <div>
+            <p class="text-sm font-bold text-gray-900">{{ sector.name }}</p>
+          </div>
+
+          <div>
+            <span class="text-xs text-gray-500">{{ sector.description|default:"—" }}</span>
+          </div>
+
+          <div>
+            <span class="text-sm font-semibold text-gray-600">{{ sector.sort_order }}</span>
+          </div>
+
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 bg-gray-100 rounded-full px-2.5 py-1">
+              <i data-lucide="users" class="w-3 h-3"></i>
+              {{ sector.member_count }}
+            </span>
+          </div>
+
+          <div>
+            {% if sector.is_active %}
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-green-700 bg-green-50 border border-green-100 rounded-full px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Ativo
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-gray-500 bg-gray-100 border border-gray-200 rounded-full px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>Inativo
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="flex justify-end">
+            <a href="{{ sector.edit_url }}"
+               class="flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-ageis-yellow hover:bg-ageis-yellow/10 px-3 py-1.5 rounded-lg transition-colors"
+               style="text-decoration:none">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              Editar
+            </a>
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm py-16 px-6 text-center">
+      <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="building-2" class="w-7 h-7 text-gray-400"></i>
+      </div>
+      <h3 class="text-base font-black text-gray-900 mb-1">Nenhum setor cadastrado</h3>
+      <p class="text-sm text-gray-500 mb-6 max-w-xs mx-auto">
+        Crie o primeiro setor para organizar os documentos por area da empresa.
+      </p>
+      <a href="{{ admin_sector_create_url }}"
+         class="inline-flex items-center gap-2 px-5 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-opacity"
+         style="text-decoration:none">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        Criar primeiro setor
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+<script>lucide.createIcons();</script>
+{% endblock app_content %}

@@ -1,0 +1,242 @@
+{% extends "app/layouts/authenticated_base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title|default:"Visualizar documento | Gestao" }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/app/system-manager-documents.css' %}?v=20260531">
+  <style>
+    .dc-preview-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    .dc-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .dc-preview-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .dc-preview-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #4b5563;
+      text-decoration: none;
+      padding: 0.4rem 0.875rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.625rem;
+      background: #fff;
+      transition: background 0.15s;
+    }
+    .dc-preview-back:hover { background: #f8fafc; }
+    .dc-preview-edit {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      padding: 0.4rem 0.875rem;
+      border-radius: 0.625rem;
+      background: #0F0F0F;
+      transition: background 0.15s;
+    }
+    .dc-preview-edit:hover { background: #2d2d2d; }
+
+    .dc-preview-card {
+      background: #fff;
+      border-radius: 1.25rem;
+      border: 1px solid #e8edf5;
+      overflow: hidden;
+    }
+    .dc-preview-header {
+      padding: 1.75rem 2rem 1.25rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .dc-preview-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8f9cbc;
+      margin-bottom: 0.4rem;
+    }
+    .dc-preview-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0F0F0F;
+      margin: 0 0 0.75rem;
+      line-height: 1.3;
+    }
+    .dc-preview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+    .dc-preview-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .dc-preview-meta-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #8f9cbc;
+    }
+    .dc-preview-meta-value {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .dc-preview-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.625rem;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .dc-preview-status--rascunho { background:#f1f5f9; color:#475569; }
+    .dc-preview-status--aguardando_aprovacao { background:#fef9c3; color:#854d0e; }
+    .dc-preview-status--publicado { background:#dcfce7; color:#166534; }
+    .dc-preview-status--retirado { background:#fee2e2; color:#991b1b; }
+
+    .dc-preview-body {
+      padding: 2rem;
+    }
+    .dc-preview-content {
+      font-size: 0.9375rem;
+      line-height: 1.75;
+      color: #1e293b;
+    }
+    .dc-preview-content h1,
+    .dc-preview-content h2,
+    .dc-preview-content h3 { font-weight: 700; margin: 1.25rem 0 0.5rem; }
+    .dc-preview-content p { margin: 0.5rem 0; }
+    .dc-preview-content ul,
+    .dc-preview-content ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+    .dc-preview-content li { margin: 0.25rem 0; }
+    .dc-preview-content table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1rem 0;
+      font-size: 0.875rem;
+    }
+    .dc-preview-content th,
+    .dc-preview-content td {
+      border: 1px solid #e2e8f0;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    .dc-preview-content th { background: #f8fafc; font-weight: 700; }
+    .dc-preview-content blockquote {
+      border-left: 3px solid #FFC107;
+      padding: 0.5rem 1rem;
+      background: #fffbeb;
+      margin: 0.75rem 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    .dc-preview-empty {
+      text-align: center;
+      padding: 3rem;
+      color: #8f9cbc;
+      font-size: 0.9rem;
+    }
+  </style>
+{% endblock %}
+
+{% block app_content %}
+  {% include "app/components/gestao_subnav.html" with gestao_active_sub="documents" %}
+
+  <div class="dc-preview-wrap">
+    <!-- Barra de ações -->
+    <div class="dc-preview-bar">
+      <div class="dc-preview-bar-left">
+        <a href="{{ back_url }}" class="dc-preview-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          Voltar para documentos
+        </a>
+      </div>
+      {% if edit_url %}
+        <a href="{{ edit_url }}" class="dc-preview-edit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Editar rascunho
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Card de preview -->
+    <div class="dc-preview-card">
+      <div class="dc-preview-header">
+        <p class="dc-preview-eyebrow">Previa do documento</p>
+        <h1 class="dc-preview-title">{{ document.title }}</h1>
+        <div class="dc-preview-meta">
+          <div class="dc-preview-meta-item">
+            <span class="dc-preview-meta-label">Status</span>
+            <span class="dc-preview-status dc-preview-status--{{ document.status }}">
+              {{ document.get_status_display }}
+            </span>
+          </div>
+          <div class="dc-preview-meta-item">
+            <span class="dc-preview-meta-label">Versao</span>
+            <span class="dc-preview-meta-value">{{ document.current_version_label }}</span>
+          </div>
+          {% if document.folder %}
+          <div class="dc-preview-meta-item">
+            <span class="dc-preview-meta-label">Pasta</span>
+            <span class="dc-preview-meta-value">{{ document.folder.get_full_path }}</span>
+          </div>
+          {% endif %}
+          {% if document.sector %}
+          <div class="dc-preview-meta-item">
+            <span class="dc-preview-meta-label">Setor</span>
+            <span class="dc-preview-meta-value">{{ document.sector.name }}</span>
+          </div>
+          {% endif %}
+          {% if document.document_code %}
+          <div class="dc-preview-meta-item">
+            <span class="dc-preview-meta-label">Codigo</span>
+            <span class="dc-preview-meta-value">{{ document.document_code }}</span>
+          </div>
+          {% endif %}
+          <div class="dc-preview-meta-item">
+            <span class="dc-preview-meta-label">Criado por</span>
+            <span class="dc-preview-meta-value">{{ document.created_by.display_name }}</span>
+          </div>
+          <div class="dc-preview-meta-item">
+            <span class="dc-preview-meta-label">Ultima atualizacao</span>
+            <span class="dc-preview-meta-value">{{ document.updated_at|date:"d/m/Y H:i" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dc-preview-body">
+        {% if document.current_content %}
+          <div class="dc-preview-content">
+            {{ document.current_content|safe }}
+          </div>
+        {% else %}
+          <div class="dc-preview-empty">
+            Nenhum conteudo foi redigido neste documento ainda.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

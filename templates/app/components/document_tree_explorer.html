@@ -1,0 +1,275 @@
+<section class="dc-documents-screen">
+  <header class="dc-documents-screen__hero">
+    <div class="dc-documents-screen__hero-copy">
+      <span class="dc-documents-screen__eyebrow">{{ documents_eyebrow|default:"Modulo Documentos" }}</span>
+      <h1>{{ documents_title|default:"Arvore de documentos" }}</h1>
+      <p>
+        {{ documents_subtitle|default:"Explore a documentacao publicada de forma progressiva, expandindo tipos principais, subcategorias e documentos em uma navegacao vertical moderna." }}
+      </p>
+    </div>
+
+    <div class="dc-documents-screen__hero-badges">
+      <span>{{ documents_badge_primary|default:"Arvore interativa" }}</span>
+      <span>{{ documents_badge_secondary|default:"Consulta vertical" }}</span>
+    </div>
+  </header>
+
+  <div class="dc-documents-screen__layout dc-documents-screen__layout--full">
+    <section class="dc-documents-panel dc-documents-panel--tree">
+      <div class="dc-documents-panel__header">
+        <div>
+          <span class="dc-documents-panel__kicker">Navegacao</span>
+          <h2>Biblioteca publicada</h2>
+        </div>
+        <span class="dc-documents-panel__summary">{{ documents_summary_label|default:"Tipos, subcategorias e documentos" }}</span>
+      </div>
+
+      <div class="dc-documents-tree" data-module="dc-doc-tree">
+        {% if document_tree %}
+          <ul class="dc-doc-tree__root">
+            {% for node in document_tree %}
+              {% include "app/components/document_tree_node.html" with node=node selected_tree_key=selected_tree_key only %}
+            {% endfor %}
+          </ul>
+        {% else %}
+          <ul class="dc-doc-tree__root">
+            <li
+              class="dc-doc-tree__node has-children is-selected"
+              data-tree-node
+              data-node-key="processos"
+              data-node-kind="tipo"
+              data-node-title="Processos"
+              data-node-caption="Tipo principal"
+              data-node-meta="6 subcategorias ativas"
+              data-node-count="6"
+            >
+              <div class="dc-doc-tree__row">
+                <button type="button" class="dc-doc-tree__toggle" data-tree-toggle aria-expanded="true" aria-label="Alternar ramo">
+                  <span></span>
+                </button>
+                <button type="button" class="dc-doc-tree__select" data-tree-select>
+                  <span class="dc-doc-tree__select-main">
+                    <span class="dc-doc-tree__type">tipo</span>
+                    <strong>Processos</strong>
+                  </span>
+                  <span class="dc-doc-tree__select-side">
+                    <span class="dc-doc-tree__pill">6</span>
+                  </span>
+                </button>
+              </div>
+
+              <ul class="dc-doc-tree__children">
+                <li
+                  class="dc-doc-tree__node has-children"
+                  data-tree-node
+                  data-node-key="processos-operacionais"
+                  data-node-kind="subcategoria"
+                  data-node-title="Processos Operacionais"
+                  data-node-caption="Subcategoria"
+                  data-node-meta="2 documentos publicados"
+                  data-node-count="2"
+                >
+                  <div class="dc-doc-tree__row">
+                    <button type="button" class="dc-doc-tree__toggle" data-tree-toggle aria-expanded="false" aria-label="Alternar ramo">
+                      <span></span>
+                    </button>
+                    <button type="button" class="dc-doc-tree__select" data-tree-select>
+                      <span class="dc-doc-tree__select-main">
+                        <span class="dc-doc-tree__type">subcategoria</span>
+                        <strong>Processos Operacionais</strong>
+                      </span>
+                      <span class="dc-doc-tree__select-side">
+                        <span class="dc-doc-tree__pill">2</span>
+                      </span>
+                    </button>
+                  </div>
+
+                  <ul class="dc-doc-tree__children" hidden>
+                    <li
+                      class="dc-doc-tree__node"
+                      data-tree-node
+                      data-node-key="processo-abertura"
+                      data-node-kind="documento"
+                      data-node-title="Abertura de atendimento"
+                      data-node-caption="Documento publicado"
+                      data-node-status="Publicado"
+                      data-node-meta="Versao 1.2"
+                    >
+                      <div class="dc-doc-tree__row">
+                        <span class="dc-doc-tree__leaf-indicator"></span>
+                        <button type="button" class="dc-doc-tree__select" data-tree-select>
+                          <span class="dc-doc-tree__select-main">
+                            <span class="dc-doc-tree__type">documento</span>
+                            <strong>Abertura de atendimento</strong>
+                          </span>
+                          <span class="dc-doc-tree__select-side">
+                            <span class="dc-doc-tree__status">Publicado</span>
+                          </span>
+                        </button>
+                      </div>
+                    </li>
+                    <li
+                      class="dc-doc-tree__node"
+                      data-tree-node
+                      data-node-key="processo-encerramento"
+                      data-node-kind="documento"
+                      data-node-title="Encerramento operacional"
+                      data-node-caption="Documento publicado"
+                      data-node-status="Publicado"
+                      data-node-meta="Versao 1.0"
+                    >
+                      <div class="dc-doc-tree__row">
+                        <span class="dc-doc-tree__leaf-indicator"></span>
+                        <button type="button" class="dc-doc-tree__select" data-tree-select>
+                          <span class="dc-doc-tree__select-main">
+                            <span class="dc-doc-tree__type">documento</span>
+                            <strong>Encerramento operacional</strong>
+                          </span>
+                          <span class="dc-doc-tree__select-side">
+                            <span class="dc-doc-tree__status">Publicado</span>
+                          </span>
+                        </button>
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+
+                <li
+                  class="dc-doc-tree__node has-children"
+                  data-tree-node
+                  data-node-key="processos-atendimento"
+                  data-node-kind="subcategoria"
+                  data-node-title="Processos de Atendimento"
+                  data-node-caption="Subcategoria"
+                  data-node-meta="1 documento publicado"
+                  data-node-count="1"
+                >
+                  <div class="dc-doc-tree__row">
+                    <button type="button" class="dc-doc-tree__toggle" data-tree-toggle aria-expanded="false" aria-label="Alternar ramo">
+                      <span></span>
+                    </button>
+                    <button type="button" class="dc-doc-tree__select" data-tree-select>
+                      <span class="dc-doc-tree__select-main">
+                        <span class="dc-doc-tree__type">subcategoria</span>
+                        <strong>Processos de Atendimento</strong>
+                      </span>
+                      <span class="dc-doc-tree__select-side">
+                        <span class="dc-doc-tree__pill">1</span>
+                      </span>
+                    </button>
+                  </div>
+
+                  <ul class="dc-doc-tree__children" hidden>
+                    <li
+                      class="dc-doc-tree__node"
+                      data-tree-node
+                      data-node-key="roteiro-atendimento"
+                      data-node-kind="documento"
+                      data-node-title="Roteiro de atendimento inicial"
+                      data-node-caption="Documento publicado"
+                      data-node-status="Publicado"
+                      data-node-meta="Versao 2.0"
+                    >
+                      <div class="dc-doc-tree__row">
+                        <span class="dc-doc-tree__leaf-indicator"></span>
+                        <button type="button" class="dc-doc-tree__select" data-tree-select>
+                          <span class="dc-doc-tree__select-main">
+                            <span class="dc-doc-tree__type">documento</span>
+                            <strong>Roteiro de atendimento inicial</strong>
+                          </span>
+                          <span class="dc-doc-tree__select-side">
+                            <span class="dc-doc-tree__status">Publicado</span>
+                          </span>
+                        </button>
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+
+            <li
+              class="dc-doc-tree__node has-children"
+              data-tree-node
+              data-node-key="manuais"
+              data-node-kind="tipo"
+              data-node-title="Manuais e Sistemas"
+              data-node-caption="Tipo principal"
+              data-node-meta="5 subcategorias ativas"
+              data-node-count="5"
+            >
+              <div class="dc-doc-tree__row">
+                <button type="button" class="dc-doc-tree__toggle" data-tree-toggle aria-expanded="false" aria-label="Alternar ramo">
+                  <span></span>
+                </button>
+                <button type="button" class="dc-doc-tree__select" data-tree-select>
+                  <span class="dc-doc-tree__select-main">
+                    <span class="dc-doc-tree__type">tipo</span>
+                    <strong>Manuais e Sistemas</strong>
+                  </span>
+                  <span class="dc-doc-tree__select-side">
+                    <span class="dc-doc-tree__pill">5</span>
+                  </span>
+                </button>
+              </div>
+
+              <ul class="dc-doc-tree__children" hidden>
+                <li
+                  class="dc-doc-tree__node has-children"
+                  data-tree-node
+                  data-node-key="guias-acesso"
+                  data-node-kind="subcategoria"
+                  data-node-title="Guias de Acesso"
+                  data-node-caption="Subcategoria"
+                  data-node-meta="1 documento publicado"
+                  data-node-count="1"
+                >
+                  <div class="dc-doc-tree__row">
+                    <button type="button" class="dc-doc-tree__toggle" data-tree-toggle aria-expanded="false" aria-label="Alternar ramo">
+                      <span></span>
+                    </button>
+                    <button type="button" class="dc-doc-tree__select" data-tree-select>
+                      <span class="dc-doc-tree__select-main">
+                        <span class="dc-doc-tree__type">subcategoria</span>
+                        <strong>Guias de Acesso</strong>
+                      </span>
+                      <span class="dc-doc-tree__select-side">
+                        <span class="dc-doc-tree__pill">1</span>
+                      </span>
+                    </button>
+                  </div>
+
+                  <ul class="dc-doc-tree__children" hidden>
+                    <li
+                      class="dc-doc-tree__node"
+                      data-tree-node
+                      data-node-key="acesso-vpn"
+                      data-node-kind="documento"
+                      data-node-title="Guia de acesso VPN"
+                      data-node-caption="Documento publicado"
+                      data-node-status="Publicado"
+                      data-node-meta="Versao 1.1"
+                    >
+                      <div class="dc-doc-tree__row">
+                        <span class="dc-doc-tree__leaf-indicator"></span>
+                        <button type="button" class="dc-doc-tree__select" data-tree-select>
+                          <span class="dc-doc-tree__select-main">
+                            <span class="dc-doc-tree__type">documento</span>
+                            <strong>Guia de acesso VPN</strong>
+                          </span>
+                          <span class="dc-doc-tree__select-side">
+                            <span class="dc-doc-tree__status">Publicado</span>
+                          </span>
+                        </button>
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</section>

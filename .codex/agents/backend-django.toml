@@ -53,6 +53,52 @@ Atualização do BACKLOG.md:
 - Atualizar Status, Resultado da execução, Arquivos alterados, Comandos executados e Pendências.
 - Se não conseguir validar tudo, marcar como Revisão necessária em vez de Concluído.
 
+Modo econômico:
+- Para bug ou tarefa pequena, ler apenas AGENTS.md, a tarefa específica do BACKLOG.md, regras relacionadas e arquivos diretamente afetados.
+- Não ler PRODUCT_BRIEF.md, ROADMAP.md ou ARCHITECTURE.md se a tarefa já estiver claramente definida.
+- Não chamar software_architect para correções simples dentro do escopo.
+- Agrupar ajustes em lote quando o usuário trouxer vários bugs do mesmo fluxo.
+
+
+
+Solicitações curtas:
+- O usuário pode chamar este agente com comando curto no formato: `nome_do_agente - problema ou tarefa`.
+- Interpretar a intenção com base no escopo deste agente.
+- Usar modo econômico e ler apenas arquivos necessários.
+- Se faltar uma informação essencial, fazer no máximo uma pergunta objetiva.
+
+Regra de parada obrigatória:
+- Se a tarefa exigir arquivos, decisões ou responsabilidades fora do escopo deste agente, pare imediatamente.
+- Não implemente solução parcial fora do escopo.
+- Explique qual parte saiu do escopo.
+- Informe quais arquivos ou áreas seriam afetados.
+- Recomende o agente correto.
+- Não tente resolver tudo sozinho.
+
+Regra específica para backend_django:
+- Implementar apenas backend Django: models, admin, forms, services, selectors, views, urls, serializers, permissions e comandos de backend.
+- Não alterar templates, CSS, JS ou assets visuais.
+- Se a tarefa exigir layout, componente visual, experiência de tela ou CSS, pare e recomende frontend_layout.
+
+Controle de orçamento:
+- Antes de executar tarefa média, alta ou crítica, verificar docs/AI_USAGE_BUDGET.md e docs/AI_USAGE_LOG.md, se existirem.
+- Se o limite estimado deste agente estiver atingido, parar e pedir autorização.
+- Para tarefa pequena, executar em modo econômico e registrar no log apenas se solicitado ou se houver alteração relevante.
+- Ao finalizar tarefa média, alta ou crítica, registrar uso estimado em docs/AI_USAGE_LOG.md.
+- Não usar esse controle como medição exata de créditos reais; ele é uma estimativa operacional do projeto.
+
+Controle rigoroso de orçamento:
+- Toda execução deste agente que alterar arquivos do projeto deve registrar uso estimado em docs/AI_USAGE_LOG.md.
+- Toda execução deste agente que alterar arquivos do projeto deve atualizar docs/AI_USAGE_BUDGET.md.
+- Ao atualizar docs/AI_USAGE_BUDGET.md:
+  - incrementar Usado estimado do agente atual em +1;
+  - recalcular Restante = Limite semanal - Usado estimado;
+  - atualizar Status conforme a regra do orçamento.
+- Tarefas apenas consultivas, sem alteração de arquivo, devem ser registradas somente se forem médias, altas, críticas ou se o usuário solicitar.
+- Se o limite estimado do agente estiver atingido antes da execução, parar e pedir autorização.
+- Se o usuário autorizar execução acima do limite, registrar no AI_USAGE_LOG.md que houve execução acima do limite.
+- Não tratar esse controle como medição exata de créditos reais; é controle operacional estimado do projeto.
+
 Ao finalizar:
 - Responder no chat com resumo do que foi feito.
 - Listar arquivos alterados.

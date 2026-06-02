@@ -1,0 +1,322 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block app_content %}
+{% with gestao_active_sub="training" %}{% include "app/components/gestao_subnav.html" %}{% endwith %}
+
+<div class="max-w-3xl mx-auto px-6 py-8">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-4 mb-8">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-[0.15em] text-ageis-yellow mb-1">Gestao / Treinamento</p>
+      <h1 class="text-2xl font-black text-gray-900 tracking-tight">{{ form_title }}</h1>
+    </div>
+    <a href="{{ gestao_trainings_url }}"
+       class="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-gray-800 transition-colors mt-1"
+       style="text-decoration:none">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      Voltar
+    </a>
+  </div>
+
+  <form method="post" action="{{ form_action }}" novalidate>
+    {% csrf_token %}
+
+    {% if meta_form.non_field_errors or module_errors %}
+      <div class="flex items-start gap-3 bg-red-50 border border-red-100 rounded-2xl p-4 mb-6">
+        <i data-lucide="alert-circle" class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5"></i>
+        <div class="text-sm font-semibold text-red-700 space-y-1">
+          {% for error in meta_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          {% for error in module_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ── Bloco 1: Informações gerais ── -->
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm mb-6 overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/60">
+        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Configuracao</p>
+        <h2 class="text-base font-black text-gray-900 mt-0.5">Informacoes gerais</h2>
+      </div>
+      <div class="p-6 space-y-5">
+
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Titulo *</label>
+          <input type="text" name="title" value="{{ meta_form.title.value|default:'' }}"
+            placeholder="Ex: Onboarding de novos colaboradores"
+            class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+            style="font-family:inherit"
+            onfocus="this.style.borderColor='#FFC107';this.style.boxShadow='0 0 0 3px rgba(255,193,7,0.15)'"
+            onblur="this.style.borderColor='';this.style.boxShadow=''">
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Descricao</label>
+          <textarea name="description" rows="3"
+            placeholder="Descreva o objetivo deste treinamento..."
+            class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none resize-none"
+            style="font-family:inherit"
+            onfocus="this.style.borderColor='#FFC107';this.style.boxShadow='0 0 0 3px rgba(255,193,7,0.15)'"
+            onblur="this.style.borderColor='';this.style.boxShadow=''">{{ meta_form.description.value|default:'' }}</textarea>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div class="space-y-1.5">
+            <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Setor</label>
+            <select name="sector"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+              style="font-family:inherit">
+              <option value="">Sem setor</option>
+              {% for choice in meta_form.sector.field.queryset %}
+                <option value="{{ choice.pk }}" {% if meta_form.sector.value|stringformat:"s" == choice.pk|stringformat:"s" %}selected{% endif %}>{{ choice.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Pasta</label>
+            <select name="folder"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+              style="font-family:inherit">
+              <option value="">Sem pasta</option>
+              {% for choice in meta_form.folder.field.queryset %}
+                <option value="{{ choice.pk }}" {% if meta_form.folder.value|stringformat:"s" == choice.pk|stringformat:"s" %}selected{% endif %}>{{ choice }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Duracao (min)</label>
+            <input type="number" name="estimated_duration_minutes" min="0"
+              value="{{ meta_form.estimated_duration_minutes.value|default:'0' }}"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+              style="font-family:inherit">
+          </div>
+        </div>
+
+        <!-- Grupos de acesso -->
+        <div class="space-y-2">
+          <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Grupos de acesso</label>
+          <div class="grid grid-cols-3 gap-2">
+            {% for choice in meta_form.access_groups.field.queryset %}
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-100 cursor-pointer hover:border-ageis-yellow/50 hover:bg-ageis-yellow/5 transition-all">
+                <input type="checkbox" name="access_groups" value="{{ choice.pk }}"
+                  {% if choice.pk in meta_form.access_groups.value %}checked{% endif %}
+                  class="w-4 h-4 accent-ageis-yellow flex-shrink-0">
+                <span class="text-sm font-semibold text-gray-700">{{ choice.name }}</span>
+              </label>
+            {% empty %}
+              <p class="text-sm text-gray-400 col-span-3">Nenhum grupo cadastrado.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Bloco 2: Módulos ── -->
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm mb-6 overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/60">
+        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Conteudo</p>
+        <h2 class="text-base font-black text-gray-900 mt-0.5">Modulos do treinamento</h2>
+      </div>
+      <div class="p-6">
+
+        <div id="modules-container" class="space-y-4">
+          {% for mod in posted_modules %}
+            <div class="border border-gray-200 rounded-2xl overflow-hidden" data-module-row>
+              <div class="flex items-center justify-between px-4 py-3 bg-gray-50 border-b border-gray-100">
+                <span class="text-xs font-black uppercase tracking-widest text-gray-400">Modulo {{ forloop.counter }}</span>
+                <button type="button" onclick="removeModule(this)"
+                  class="text-xs font-bold text-red-500 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded-lg transition-colors">Remover</button>
+              </div>
+              <div class="p-4 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Titulo *</label>
+                    <input type="text" name="module_title_{{ forloop.counter0 }}" value="{{ mod.title }}"
+                      placeholder="Ex: Introducao ao processo"
+                      class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+                      style="font-family:inherit"
+                      onfocus="this.style.borderColor='#FFC107'"
+                      onblur="this.style.borderColor=''"
+                      required>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Tipo *</label>
+                    <select name="module_type_{{ forloop.counter0 }}" onchange="toggleModuleContent(this)"
+                      class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+                      style="font-family:inherit">
+                      {% for value, label in module_type_choices %}
+                        <option value="{{ value }}" {% if value == mod.content_type %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="space-y-1.5" data-content-section>
+                  <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400" data-content-label>
+                    {% if mod.content_type == "texto" %}Conteudo *{% elif mod.content_type == "video" %}URL do video *{% else %}URL do PDF *{% endif %}
+                  </label>
+                  {% if mod.content_type == "texto" %}
+                    <textarea name="module_content_{{ forloop.counter0 }}" rows="6"
+                      placeholder="Escreva o conteudo em HTML ou texto..."
+                      class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none resize-none"
+                      style="font-family:inherit"
+                      onfocus="this.style.borderColor='#FFC107'"
+                      onblur="this.style.borderColor=''">{{ mod.content }}</textarea>
+                  {% else %}
+                    <input type="url" name="module_content_{{ forloop.counter0 }}" value="{{ mod.content }}"
+                      placeholder="Cole a URL aqui"
+                      class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+                      style="font-family:inherit"
+                      onfocus="this.style.borderColor='#FFC107'"
+                      onblur="this.style.borderColor=''">
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-center py-10" id="no-modules-hint">
+              <div class="w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="layers" class="w-6 h-6 text-gray-400"></i>
+              </div>
+              <p class="text-sm font-semibold text-gray-500">Nenhum modulo adicionado</p>
+              <p class="text-xs text-gray-400 mt-1">Use o botao abaixo para adicionar modulos ao treinamento.</p>
+            </div>
+          {% endfor %}
+        </div>
+
+        <button type="button" onclick="addModule()"
+          class="mt-5 w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-gray-200 rounded-2xl text-sm font-bold text-gray-400 hover:border-ageis-yellow hover:text-ageis-yellow transition-all">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Adicionar modulo
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Ações ── -->
+    <div class="flex items-center gap-3">
+      <button type="submit"
+        class="flex items-center gap-2 px-6 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-all">
+        <i data-lucide="save" class="w-4 h-4"></i>
+        Salvar rascunho
+      </button>
+      <a href="{{ gestao_trainings_url }}"
+        class="px-5 py-3 text-sm font-semibold text-gray-500 hover:text-gray-800 rounded-2xl hover:bg-gray-100 transition-colors"
+        style="text-decoration:none">Cancelar</a>
+      {% if is_edit and training_obj %}
+        <div class="ml-auto">
+          <form method="post" action="{{ publish_url }}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit"
+              class="flex items-center gap-2 px-5 py-3 border border-gray-200 text-sm font-bold text-gray-600 rounded-2xl hover:border-ageis-yellow hover:text-ageis-yellow transition-all">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              {% if training_obj.status == "publicado" %}Despublicar{% else %}Publicar{% endif %}
+            </button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+
+  </form>
+</div>
+
+{% endblock app_content %}
+
+{% block extra_scripts %}
+<script>
+  var moduleCount = {{ posted_modules|length }};
+  var moduleTypeChoices = [{% for value, label in module_type_choices %}{ value: "{{ value }}", label: "{{ label }}" }{% if not forloop.last %},{% endif %}{% endfor %}];
+
+  function buildTypeOptions(sel) {
+    return moduleTypeChoices.map(c => `<option value="${c.value}"${c.value===sel?' selected':''}>${c.label}</option>`).join('');
+  }
+
+  function addModule() {
+    var hint = document.getElementById('no-modules-hint');
+    if (hint) hint.remove();
+    var c = document.getElementById('modules-container');
+    var idx = moduleCount++;
+    var div = document.createElement('div');
+    div.className = 'border border-gray-200 rounded-2xl overflow-hidden';
+    div.setAttribute('data-module-row', '');
+    div.innerHTML = `
+      <div class="flex items-center justify-between px-4 py-3 bg-gray-50 border-b border-gray-100">
+        <span class="text-xs font-black uppercase tracking-widest text-gray-400">Modulo ${idx+1}</span>
+        <button type="button" onclick="removeModule(this)"
+          class="text-xs font-bold text-red-500 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded-lg transition-colors">Remover</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Titulo *</label>
+            <input type="text" name="module_title_${idx}" placeholder="Ex: Introducao"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+              style="font-family:inherit"
+              onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''" required>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Tipo *</label>
+            <select name="module_type_${idx}" onchange="toggleModuleContent(this)"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+              style="font-family:inherit">${buildTypeOptions('texto')}</select>
+          </div>
+        </div>
+        <div class="space-y-1.5" data-content-section>
+          <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400" data-content-label>Conteudo *</label>
+          <textarea name="module_content_${idx}" rows="6" placeholder="Escreva o conteudo..."
+            class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none resize-none"
+            style="font-family:inherit"
+            onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''"></textarea>
+        </div>
+      </div>`;
+    c.appendChild(div);
+    lucide.createIcons();
+    reindexModules();
+  }
+
+  function removeModule(btn) {
+    btn.closest('[data-module-row]').remove();
+    reindexModules();
+    if (!document.querySelector('[data-module-row]')) {
+      document.getElementById('modules-container').innerHTML = `
+        <div class="text-center py-10" id="no-modules-hint">
+          <div class="w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="layers" class="w-6 h-6 text-gray-400"></i>
+          </div>
+          <p class="text-sm font-semibold text-gray-500">Nenhum modulo adicionado</p>
+        </div>`;
+      lucide.createIcons();
+    }
+  }
+
+  function toggleModuleContent(select) {
+    var row = select.closest('[data-module-row]');
+    var section = row.querySelector('[data-content-section]');
+    var label = section.querySelector('[data-content-label]');
+    var idx = select.name.replace('module_type_', '');
+    var isText = select.value === 'texto';
+    var old = section.querySelector('input[type="url"], textarea');
+    var el = document.createElement(isText ? 'textarea' : 'input');
+    el.name = 'module_content_' + idx;
+    if (isText) { el.rows = 6; el.placeholder = 'Escreva o conteudo...'; }
+    else { el.type = 'url'; el.placeholder = 'Cole a URL aqui'; }
+    el.className = 'w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none' + (isText ? ' resize-none' : '');
+    el.style.fontFamily = 'inherit';
+    el.onfocus = function(){ this.style.borderColor='#FFC107'; };
+    el.onblur = function(){ this.style.borderColor=''; };
+    if (old) old.parentNode.replaceChild(el, old);
+    label.textContent = isText ? 'Conteudo *' : (select.value === 'video' ? 'URL do video *' : 'URL do PDF *');
+  }
+
+  function reindexModules() {
+    document.querySelectorAll('[data-module-row]').forEach((row, idx) => {
+      var t = row.querySelector('input[type="text"]'); if(t) t.name = 'module_title_' + idx;
+      var s = row.querySelector('select'); if(s) s.name = 'module_type_' + idx;
+      var inp = row.querySelector('textarea, input[type="url"]'); if(inp) inp.name = 'module_content_' + idx;
+      var lbl = row.querySelector('.text-xs.font-black'); if(lbl) lbl.textContent = 'Modulo ' + (idx+1);
+    });
+    moduleCount = document.querySelectorAll('[data-module-row]').length;
+  }
+
+  lucide.createIcons();
+</script>
+{% endblock extra_scripts %}

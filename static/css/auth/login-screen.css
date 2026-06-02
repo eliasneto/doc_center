@@ -1,0 +1,402 @@
+:root {
+  --dc-auth-bg: #101010;
+  --dc-auth-surface-dark: #131313;
+  --dc-auth-surface-light: #f4f1ee;
+  --dc-auth-border: rgba(255, 255, 255, 0.85);
+  --dc-auth-text-main: #0b1f4a;
+  --dc-auth-text-soft: #9da6bb;
+  --dc-auth-text-dark: #edf2ff;
+  --dc-auth-text-muted: #8ca3c7;
+  --dc-auth-accent: #ffc215;
+  --dc-auth-accent-deep: #ffb300;
+  --dc-auth-input-bg: #f7f7f8;
+  --dc-auth-input-border: #e8e8ec;
+  --dc-auth-shadow: 0 32px 80px rgba(0, 0, 0, 0.34);
+  --dc-auth-shadow-soft: 0 18px 48px rgba(255, 194, 21, 0.2);
+  --dc-auth-radius-shell: 2.9rem;
+  --dc-auth-radius-panel: 2.2rem;
+  --dc-auth-radius-input: 1.15rem;
+  --dc-auth-transition: 180ms ease;
+  --dc-auth-font: "Barlow", "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body.dc-auth-page {
+  margin: 0;
+  font-family: var(--dc-auth-font);
+  background:
+    radial-gradient(circle at top, rgba(255, 194, 21, 0.07), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.03), transparent 22%),
+    var(--dc-auth-bg);
+  color: var(--dc-auth-text-dark);
+}
+
+.dc-auth-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.dc-auth-login__shell {
+  width: min(100%, 58rem);
+  min-height: 39rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--dc-auth-border);
+  border-radius: var(--dc-auth-radius-shell);
+  overflow: hidden;
+  background: transparent;
+  box-shadow: var(--dc-auth-shadow);
+}
+
+.dc-auth-login__brand-panel,
+.dc-auth-login__form-panel {
+  min-width: 0;
+  padding: 3rem 2.7rem 2.85rem;
+}
+
+.dc-auth-login__brand-panel {
+  background: var(--dc-auth-surface-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2rem;
+}
+
+.dc-auth-login__brand-strip {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.45rem;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.18);
+}
+
+.dc-auth-login__brand-badge,
+.dc-auth-login__brand-name,
+.dc-auth-login__brand-accent {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.dc-auth-login__brand-badge {
+  color: #ffffff;
+  font-size: 1.9rem;
+  text-transform: lowercase;
+}
+
+.dc-auth-login__brand-name {
+  color: #f4f4f4;
+  font-size: 1rem;
+  text-transform: lowercase;
+}
+
+.dc-auth-login__brand-accent {
+  color: #ff4b4b;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+}
+
+.dc-auth-login__brand-divider {
+  width: 1px;
+  height: 1.4rem;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.dc-auth-login__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--dc-auth-accent);
+  text-transform: uppercase;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+}
+
+.dc-auth-login__eyebrow-line {
+  width: 2rem;
+  height: 0.26rem;
+  border-radius: 999px;
+  background: var(--dc-auth-accent);
+}
+
+.dc-auth-login__hero {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.dc-auth-login__hero-top {
+  margin: 0;
+  font-style: italic;
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  line-height: 0.92;
+  font-weight: 800;
+  color: rgba(244, 241, 238, 0.54);
+}
+
+.dc-auth-login__hero-main {
+  margin: 0;
+  font-size: clamp(2.7rem, 4vw, 3.8rem);
+  line-height: 0.93;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.dc-auth-login__description {
+  margin: 0;
+  max-width: 18rem;
+  color: var(--dc-auth-text-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.dc-auth-login__status {
+  margin: auto 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #8fa2c0;
+  font-size: 0.88rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.dc-auth-login__status-dot {
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 50%;
+  background: var(--dc-auth-accent);
+  box-shadow: 0 0 0 0.3rem rgba(255, 194, 21, 0.08);
+}
+
+.dc-auth-login__form-panel {
+  background: var(--dc-auth-surface-light);
+  color: var(--dc-auth-text-main);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.35rem;
+}
+
+.dc-auth-login__header h2 {
+  margin: 0;
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  line-height: 1;
+  color: var(--dc-auth-text-main);
+}
+
+.dc-auth-login__header p {
+  margin: 0.65rem 0 0;
+  color: var(--dc-auth-text-soft);
+  max-width: 16rem;
+  font-size: 1.04rem;
+}
+
+.dc-auth-login__form {
+  display: grid;
+  gap: 1rem;
+}
+
+.dc-auth-login__feedback {
+  width: 100%;
+  min-height: 4.25rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.dc-auth-login__feedback--error {
+  background: rgba(185, 34, 34, 0.08);
+  color: #8e1f1f;
+  border: 1px solid rgba(185, 34, 34, 0.14);
+}
+
+.dc-auth-login__feedback ul {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.dc-auth-login__feedback li {
+  margin: 0;
+}
+
+.dc-auth-login__field {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.dc-auth-login__label {
+  text-transform: uppercase;
+  color: #a6acc0;
+  letter-spacing: 0.13em;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.dc-auth-login__input-wrap {
+  min-height: 4.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0 1rem;
+  background: var(--dc-auth-input-bg);
+  border: 1px solid var(--dc-auth-input-border);
+  border-radius: var(--dc-auth-radius-input);
+  transition: border-color var(--dc-auth-transition), box-shadow var(--dc-auth-transition), transform var(--dc-auth-transition);
+}
+
+.dc-auth-login__input-wrap:focus-within {
+  border-color: rgba(11, 31, 74, 0.24);
+  box-shadow: 0 0 0 0.25rem rgba(11, 31, 74, 0.05);
+  transform: translateY(-1px);
+}
+
+.dc-auth-login__icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: #97a0b3;
+  flex: 0 0 auto;
+}
+
+.dc-auth-login__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dc-auth-login__input-wrap input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--dc-auth-text-main);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.dc-auth-login__input-wrap input::placeholder {
+  color: #c1c7d6;
+}
+
+.dc-auth-login__field-error {
+  color: #8e1f1f;
+  font-size: 0.88rem;
+}
+
+.dc-auth-login__submit {
+  margin-top: 0.35rem;
+  min-height: 4rem;
+  border: 0;
+  border-radius: 1.2rem;
+  background: linear-gradient(180deg, var(--dc-auth-accent) 0%, var(--dc-auth-accent-deep) 100%);
+  color: #111111;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--dc-auth-shadow-soft);
+  transition: transform var(--dc-auth-transition), filter var(--dc-auth-transition);
+}
+
+.dc-auth-login__submit:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
+}
+
+.dc-auth-login__submit:focus-visible {
+  outline: 3px solid rgba(255, 194, 21, 0.36);
+  outline-offset: 2px;
+}
+
+.dc-auth-login__footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: #d0d3da;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.dc-auth-login__footer span {
+  flex: 1;
+  height: 1px;
+  background: rgba(151, 160, 179, 0.22);
+}
+
+@media (max-width: 860px) {
+  .dc-auth-login__shell {
+    width: min(100%, 35rem);
+    grid-template-columns: 1fr;
+  }
+
+  .dc-auth-login__brand-panel,
+  .dc-auth-login__form-panel {
+    padding: 2.25rem 2rem;
+  }
+
+  .dc-auth-login__description {
+    max-width: 22rem;
+  }
+
+  .dc-auth-login__status {
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .dc-auth-login {
+    padding: 1rem;
+  }
+
+  .dc-auth-login__shell {
+    border-radius: 2rem;
+  }
+
+  .dc-auth-login__brand-panel,
+  .dc-auth-login__form-panel {
+    padding: 1.7rem 1.35rem;
+  }
+
+  .dc-auth-login__brand-strip {
+    gap: 0.7rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .dc-auth-login__brand-badge {
+    font-size: 1.5rem;
+  }
+
+  .dc-auth-login__hero-top {
+    font-size: 1.65rem;
+  }
+
+  .dc-auth-login__hero-main {
+    font-size: 2.5rem;
+  }
+}

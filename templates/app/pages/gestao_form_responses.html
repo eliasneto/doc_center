@@ -1,0 +1,71 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block app_content %}
+{% with gestao_active_sub="forms" %}{% include "app/components/gestao_subnav.html" %}{% endwith %}
+
+<div class="max-w-5xl mx-auto px-6 py-8">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-4 mb-8">
+    <div>
+      <a href="{{ gestao_forms_url }}"
+         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 mb-2 transition-colors"
+         style="text-decoration:none">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        Voltar para formularios
+      </a>
+      <h1 class="text-2xl font-black text-gray-900 tracking-tight">{{ form_obj.title }}</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        {{ responses|length }} resposta{{ responses|length|pluralize:"s" }} recebida{{ responses|length|pluralize:"s" }}.
+      </p>
+    </div>
+  </div>
+
+  {% if responses %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm overflow-x-auto">
+
+      <!-- Cabeçalho -->
+      <div class="flex items-center gap-4 px-5 py-3 bg-gray-50 border-b border-gray-100 min-w-max">
+        <span class="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 w-36 flex-shrink-0">Usuario</span>
+        <span class="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 w-32 flex-shrink-0">Respondido em</span>
+        {% for field in fields %}
+          <span class="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 w-40 flex-shrink-0">{{ field.label }}</span>
+        {% endfor %}
+      </div>
+
+      <!-- Linhas -->
+      {% for resp in responses %}
+        <div class="flex items-start gap-4 px-5 py-4 border-b border-gray-50 hover:bg-gray-50/60 transition-colors last:border-b-0 min-w-max">
+          <div class="w-36 flex-shrink-0">
+            <p class="text-sm font-bold text-gray-900">{{ resp.user_name }}</p>
+          </div>
+          <div class="w-32 flex-shrink-0">
+            <span class="text-xs text-gray-500">{{ resp.responded_at|date:"d/m/Y H:i" }}</span>
+          </div>
+          {% for field in fields %}
+            <div class="w-40 flex-shrink-0">
+              <span class="text-xs text-gray-700">{{ resp.answers|dictsort:"field_id"|first|default:"—" }}</span>
+              {% with answer=resp.answers|default_if_none:"" %}
+                <span class="text-xs text-gray-700">{{ resp.answers|get_item:field.id|default:"—" }}</span>
+              {% endwith %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+    </div>
+  {% else %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm py-16 px-6 text-center">
+      <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="inbox" class="w-7 h-7 text-gray-400"></i>
+      </div>
+      <h3 class="text-base font-black text-gray-900 mb-1">Nenhuma resposta recebida</h3>
+      <p class="text-sm text-gray-500 max-w-xs mx-auto">
+        O formulario ainda nao foi respondido por nenhum usuario.
+      </p>
+    </div>
+  {% endif %}
+
+</div>
+<script>lucide.createIcons();</script>
+{% endblock app_content %}

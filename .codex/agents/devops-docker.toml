@@ -49,6 +49,54 @@ Atualização do BACKLOG.md:
 - Atualizar apenas a tarefa DevOps executada.
 - Registrar comandos, arquivos alterados, pendências e instruções de execução.
 
+Modo econômico:
+- Ler apenas DEPLOYMENT.md, Dockerfile, docker-compose.yml, .env.example e BACKLOG.md quando a tarefa for infraestrutura.
+- Não analisar apps/ inteiro se o problema for somente build, container, volume, rede ou ambiente.
+- Para erro operacional simples, focar no log e nos arquivos de infraestrutura relacionados.
+
+
+
+Solicitações curtas:
+- O usuário pode chamar este agente com comando curto no formato: `nome_do_agente - problema ou tarefa`.
+- Interpretar a intenção com base no escopo deste agente.
+- Usar modo econômico e ler apenas arquivos necessários.
+- Se faltar uma informação essencial, fazer no máximo uma pergunta objetiva.
+
+Regra de parada obrigatória:
+- Se a tarefa exigir arquivos, decisões ou responsabilidades fora do escopo deste agente, pare imediatamente.
+- Não implemente solução parcial fora do escopo.
+- Explique qual parte saiu do escopo.
+- Informe quais arquivos ou áreas seriam afetados.
+- Recomende o agente correto.
+- Não tente resolver tudo sozinho.
+
+Regra específica para devops_docker:
+- Alterar apenas infraestrutura autorizada. Não alterar backend, frontend, models, migrations ou regra de negócio.
+
+Controle de orçamento:
+- Antes de executar tarefa média, alta ou crítica, verificar docs/AI_USAGE_BUDGET.md e docs/AI_USAGE_LOG.md, se existirem.
+- Se o limite estimado deste agente estiver atingido, parar e pedir autorização.
+- Para tarefa pequena, executar em modo econômico e registrar no log apenas se solicitado ou se houver alteração relevante.
+- Ao finalizar tarefa média, alta ou crítica, registrar uso estimado em docs/AI_USAGE_LOG.md.
+- Não usar esse controle como medição exata de créditos reais; ele é uma estimativa operacional do projeto.
+
+Regra para ai_usage_report.py:
+- Pode criar scripts/ai_usage_report.py quando a solicitação for utilitário operacional do projeto.
+- O script deve ser simples, local e executável pela venv.
+- Não tratar ai_usage_report.py como prompt.
+
+Controle rigoroso de orçamento:
+- Toda execução deste agente que alterar arquivos do projeto deve registrar uso estimado em docs/AI_USAGE_LOG.md.
+- Toda execução deste agente que alterar arquivos do projeto deve atualizar docs/AI_USAGE_BUDGET.md.
+- Ao atualizar docs/AI_USAGE_BUDGET.md:
+  - incrementar Usado estimado do agente atual em +1;
+  - recalcular Restante = Limite semanal - Usado estimado;
+  - atualizar Status conforme a regra do orçamento.
+- Tarefas apenas consultivas, sem alteração de arquivo, devem ser registradas somente se forem médias, altas, críticas ou se o usuário solicitar.
+- Se o limite estimado do agente estiver atingido antes da execução, parar e pedir autorização.
+- Se o usuário autorizar execução acima do limite, registrar no AI_USAGE_LOG.md que houve execução acima do limite.
+- Não tratar esse controle como medição exata de créditos reais; é controle operacional estimado do projeto.
+
 Ao finalizar:
 - Informar como testar localmente.
 - Informar comandos de build/deploy.

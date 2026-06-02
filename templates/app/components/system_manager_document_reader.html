@@ -1,0 +1,61 @@
+{% load static %}
+<section class="dc-sm-documents dc-sm-documents--reader">
+  <header class="dc-sm-documents__hero">
+    <div class="dc-sm-documents__hero-copy">
+      <span class="dc-sm-documents__eyebrow">{{ documents_eyebrow|default:"Gestao" }}</span>
+      <h1>{{ system_manager_document_reader.title }}</h1>
+      <p>
+        Documento interno vinculado a <strong>{{ system_manager_document_reader.document_type_name }}</strong>
+        {% if system_manager_document_reader.subcategory_name %}
+          em {{ system_manager_document_reader.subcategory_name }}.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="dc-sm-documents__hero-actions">
+      <div class="dc-sm-documents__hero-badges">
+        <span>{{ system_manager_document_reader.status }}</span>
+        <span>Versao {{ system_manager_document_reader.version_label }}</span>
+      </div>
+      <a href="{{ system_manager_list_url }}" class="dc-sm-documents__button dc-sm-documents__button--ghost">
+        Voltar para documentos
+      </a>
+    </div>
+  </header>
+
+  <section class="dc-sm-documents__panel dc-sm-documents__panel--full">
+    <div class="dc-sm-documents__panel-header">
+      <div>
+        <span class="dc-sm-documents__panel-kicker">Leitura interna</span>
+        <h2>Conteudo atual do documento</h2>
+      </div>
+      <span class="dc-sm-documents__panel-badge">{{ system_manager_document_reader.created_by_name }}</span>
+    </div>
+
+    <div class="dc-sm-reader__meta">
+      <div class="dc-sm-reader__meta-card">
+        <span class="dc-sm-documents__panel-kicker">Tipo principal</span>
+        <strong>{{ system_manager_document_reader.document_type_name }}</strong>
+      </div>
+      <div class="dc-sm-reader__meta-card">
+        <span class="dc-sm-documents__panel-kicker">Subcategoria</span>
+        <strong>{{ system_manager_document_reader.subcategory_name }}</strong>
+      </div>
+      <div class="dc-sm-reader__meta-card">
+        <span class="dc-sm-documents__panel-kicker">Ultima atualizacao</span>
+        <strong>{{ system_manager_document_reader.updated_at|date:"d/m/Y H:i" }}</strong>
+      </div>
+    </div>
+
+    <article class="dc-sm-reader__content">
+      {{ system_manager_document_reader.content_html|safe }}
+    </article>
+  </section>
+</section>
+
+<script
+  src="{% static 'js/shared/session-tracker.js' %}"
+  data-content-type="documento"
+  data-content-id="{{ system_manager_document_reader.id }}"
+  data-content-title="{{ system_manager_document_reader.title|escapejs }}"
+></script>

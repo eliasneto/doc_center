@@ -1,0 +1,94 @@
+{% extends "app/layouts/authenticated_base.html" %}
+{% block app_content %}
+{% with gestao_active_sub="" %}{% include "app/components/gestao_subnav.html" %}{% endwith %}
+<section class="dc-sm-documents">
+  <header class="dc-sm-documents__hero">
+    <div class="dc-sm-documents__hero-copy">
+      <span class="dc-sm-documents__eyebrow">Gestao</span>
+      <h1>Relatorio de uso</h1>
+      <p>Tempo de visualizacao por conteudo no periodo selecionado.</p>
+    </div>
+  </header>
+
+  <form method="get" action="{{ report_url }}" class="dc-sm-documents__filters">
+    <div class="dc-sm-documents__filter-field">
+      <label for="filter-days">Periodo</label>
+      <select id="filter-days" name="days">
+        {% for opt in day_options %}
+          <option value="{{ opt.value }}" {% if opt.value == days %}selected{% endif %}>{{ opt.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="dc-sm-documents__filter-field">
+      <label for="filter-type">Tipo de conteudo</label>
+      <select id="filter-type" name="content_type">
+        {% for value, label in content_type_choices %}
+          <option value="{{ value }}" {% if value == content_type_filter %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="dc-sm-documents__filter-actions">
+      <button type="submit" class="dc-sm-documents__button dc-sm-documents__button--primary">Filtrar</button>
+      <a href="{{ report_url }}" class="dc-sm-documents__button dc-sm-documents__button--ghost">Limpar</a>
+    </div>
+  </form>
+
+  <section class="dc-sm-documents__metrics">
+    <article class="dc-sm-documents__metric-card">
+      <span class="dc-sm-documents__metric-label">Total de sessoes</span>
+      <strong class="dc-sm-documents__metric-value">{{ total_sessions }}</strong>
+    </article>
+    <article class="dc-sm-documents__metric-card">
+      <span class="dc-sm-documents__metric-label">Tempo total (horas)</span>
+      <strong class="dc-sm-documents__metric-value">{{ total_seconds|floatformat:0|default:"0" }}s</strong>
+    </article>
+    <article class="dc-sm-documents__metric-card">
+      <span class="dc-sm-documents__metric-label">Tempo medio por sessao</span>
+      <strong class="dc-sm-documents__metric-value">{{ avg_seconds }}s</strong>
+    </article>
+    {% for ct_key, ct_data in by_type.items %}
+      <article class="dc-sm-documents__metric-card">
+        <span class="dc-sm-documents__metric-label">{{ ct_data.label }}</span>
+        <strong class="dc-sm-documents__metric-value">{{ ct_data.session_count }}</strong>
+        <p class="dc-sm-documents__metric-copy">sessoes</p>
+      </article>
+    {% endfor %}
+  </section>
+
+  {% if top_content %}
+    <div class="dc-sm-documents__panel dc-sm-documents__panel--full">
+      <div class="dc-sm-documents__panel-header">
+        <span class="dc-sm-documents__panel-kicker">Top 10 conteudos</span>
+        <h2>Por tempo total de visualizacao</h2>
+      </div>
+      <div class="dc-sm-documents__table" role="table">
+        <div class="dc-sm-documents__table-head" role="row">
+          <span role="columnheader">Conteudo</span>
+          <span role="columnheader">Tipo</span>
+          <span role="columnheader">Sessoes</span>
+          <span role="columnheader">Tempo total</span>
+          <span role="columnheader">Tempo medio</span>
+        </div>
+        <div class="dc-sm-documents__table-body" role="rowgroup">
+          {% for item in top_content %}
+            <article class="dc-sm-documents__row" role="row">
+              <div class="dc-sm-documents__cell" role="cell">
+                <strong>{{ item.content_title }}</strong>
+              </div>
+              <div class="dc-sm-documents__cell" role="cell">{{ item.content_type_label }}</div>
+              <div class="dc-sm-documents__cell" role="cell">{{ item.session_count }}</div>
+              <div class="dc-sm-documents__cell" role="cell">{{ item.total_display }}</div>
+              <div class="dc-sm-documents__cell" role="cell">{{ item.avg_display }}</div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="dc-sm-documents__empty-state">
+      <h3>Nenhuma sessao registrada no periodo</h3>
+      <p>O rastreamento de tempo comeca a partir da proxima abertura de um documento, formulario ou modulo de treinamento.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock app_content %}

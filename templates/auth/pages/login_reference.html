@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title|default:"Login | DocControl" }}</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'ageis-black': '#0F0F0F',
+            'ageis-yellow': '#FFC107',
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Inputs renderizados pelo Django */
+    #id_username, #id_password {
+      width: 100%;
+      padding: 1rem 1rem 1rem 3rem;
+      background: #f9fafb;
+      border: 1px solid #f3f4f6;
+      border-radius: 1rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #111827;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #id_username::placeholder, #id_password::placeholder {
+      color: #d1d5db;
+    }
+    #id_username:focus, #id_password:focus {
+      border-color: #FFC107;
+      box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.1);
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%     { transform: translateX(-5px); }
+      75%     { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+  </style>
+</head>
+<body>
+  <!-- Wrapper de centralização — fundo preto, flex centering -->
+  <div class="min-h-screen flex items-center justify-center bg-ageis-black p-4">
+    {% include "auth/components/login_split_card.html" %}
+  </div>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>

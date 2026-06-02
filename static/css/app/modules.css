@@ -1,0 +1,1442 @@
+/* ============================================================
+   modules.css — estilos dos módulos Formulário, Treinamento,
+   Administrador, Sub-navegação do Gestão e Relatórios.
+   Depende das variáveis definidas em app-shell.css.
+   ============================================================ */
+
+/* ────────────────────────────────────────────────────────────
+   1. SUB-NAVEGAÇÃO DO GESTÃO
+   ──────────────────────────────────────────────────────────── */
+
+.dc-gestao-subnav {
+  display: flex;
+  gap: 0.125rem;
+  padding: 0 1.5rem;
+  background: var(--dc-app-surface);
+  border-bottom: 1px solid var(--dc-app-border);
+}
+
+.dc-gestao-subnav__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1.125rem;
+  font-family: var(--dc-app-font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--dc-app-muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color var(--dc-app-transition), border-color var(--dc-app-transition);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dc-gestao-subnav__item:hover {
+  color: var(--dc-app-ink);
+}
+
+.dc-gestao-subnav__item.is-active {
+  color: var(--dc-app-blue);
+  border-bottom-color: var(--dc-app-blue);
+}
+
+.dc-gestao-subnav__item.is-soon {
+  cursor: default;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.dc-gestao-subnav__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border-radius: 0.25rem;
+  background: var(--dc-app-surface-soft);
+  color: var(--dc-app-muted);
+}
+
+/* ────────────────────────────────────────────────────────────
+   2. MÓDULO ADMINISTRADOR — HOME CARDS
+   ──────────────────────────────────────────────────────────── */
+
+.dc-admin {
+  padding: 0 1.5rem 2.5rem;
+  max-width: 72rem;
+}
+
+.dc-admin__hero {
+  padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--dc-app-border);
+  margin-bottom: 2rem;
+}
+
+.dc-admin__eyebrow {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dc-app-blue);
+  margin-bottom: 0.5rem;
+}
+
+.dc-admin__hero h1 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0 0 0.5rem;
+}
+
+.dc-admin__hero p {
+  font-size: 0.9375rem;
+  color: var(--dc-app-muted);
+  margin: 0;
+  max-width: 52rem;
+}
+
+.dc-admin__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.dc-admin__card {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.25rem 1.25rem 1.375rem;
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.875rem;
+  text-decoration: none;
+  color: var(--dc-app-ink);
+  transition: border-color var(--dc-app-transition), box-shadow var(--dc-app-transition), transform var(--dc-app-transition);
+  cursor: pointer;
+}
+
+.dc-admin__card:hover {
+  border-color: var(--dc-app-blue);
+  box-shadow: 0 6px 20px rgba(79, 124, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.dc-admin__card--soon {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.dc-admin__card-icon {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  background: var(--dc-app-blue-soft);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--dc-app-blue);
+  font-family: var(--dc-app-font-display);
+}
+
+.dc-admin__card-body strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin-bottom: 0.25rem;
+}
+
+.dc-admin__card-body p {
+  font-size: 0.8125rem;
+  color: var(--dc-app-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.dc-admin__card-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  border-radius: 0.25rem;
+  background: var(--dc-app-surface-soft);
+  color: var(--dc-app-muted);
+  margin-top: 0.5rem;
+}
+
+/* ────────────────────────────────────────────────────────────
+   3. SEÇÕES DO ADMINISTRADOR (Usuários, Grupos, Relatórios)
+   ──────────────────────────────────────────────────────────── */
+
+.dc-admin-section {
+  padding: 0 1.5rem 2.5rem;
+  max-width: 80rem;
+}
+
+.dc-admin-section__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--dc-app-border);
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.dc-admin-section__header h1 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0.375rem 0 0.375rem;
+}
+
+.dc-admin-section__header p {
+  font-size: 0.875rem;
+  color: var(--dc-app-muted);
+  margin: 0;
+}
+
+.dc-admin-section__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--dc-app-blue);
+  text-decoration: none;
+  margin-bottom: 0.5rem;
+  transition: opacity var(--dc-app-transition);
+}
+
+.dc-admin-section__back:hover {
+  opacity: 0.75;
+}
+
+.dc-admin-section__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.625rem 1.25rem;
+  background: var(--dc-app-blue);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity var(--dc-app-transition);
+  flex-shrink: 0;
+}
+
+.dc-admin-section__cta:hover {
+  opacity: 0.88;
+}
+
+.dc-admin-section__alert {
+  padding: 0.875rem 1.125rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 1.25rem;
+  background: var(--dc-app-blue-soft);
+  color: var(--dc-app-blue);
+}
+
+.dc-admin-section__alert--error {
+  background: rgba(219, 107, 86, 0.12);
+  color: var(--dc-app-danger);
+}
+
+.dc-admin-section__alert--success {
+  background: var(--dc-app-green-soft);
+  color: #1a7a46;
+}
+
+.dc-admin-section__empty {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.dc-admin-section__empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  background: var(--dc-app-surface-soft);
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--dc-app-muted);
+  font-family: var(--dc-app-font-display);
+  margin-bottom: 1.25rem;
+}
+
+.dc-admin-section__empty h2 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0 0 0.5rem;
+}
+
+.dc-admin-section__empty p {
+  font-size: 0.875rem;
+  color: var(--dc-app-muted);
+  margin: 0 0 1.5rem;
+}
+
+/* ────────────────────────────────────────────────────────────
+   4. TABELAS DO ADMINISTRADOR
+   ──────────────────────────────────────────────────────────── */
+
+.dc-admin-table {
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.875rem;
+  overflow: hidden;
+}
+
+.dc-admin-table__head {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 0.75fr 1fr;
+  padding: 0.75rem 1.25rem;
+  background: var(--dc-app-surface-soft);
+  border-bottom: 1px solid var(--dc-app-border);
+}
+
+.dc-admin-table__head span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dc-app-muted);
+}
+
+.dc-admin-table__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.dc-admin-table__row {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 0.75fr 1fr;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--dc-app-border);
+  align-items: center;
+  transition: background var(--dc-app-transition);
+}
+
+.dc-admin-table__row:last-child {
+  border-bottom: none;
+}
+
+.dc-admin-table__row:hover {
+  background: var(--dc-app-surface-soft);
+}
+
+.dc-admin-table__cell {
+  font-size: 0.875rem;
+  color: var(--dc-app-ink);
+}
+
+.dc-admin-table__cell strong {
+  display: block;
+  font-weight: 600;
+}
+
+.dc-admin-table__status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dc-admin-table__status.is-active {
+  background: var(--dc-app-green-soft);
+  color: #1a7a46;
+}
+
+.dc-admin-table__status.is-inactive {
+  background: var(--dc-app-surface-soft);
+  color: var(--dc-app-muted);
+}
+
+.dc-admin-table__action {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--dc-app-blue);
+  text-decoration: none;
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.375rem;
+  margin-right: 0.375rem;
+  background: var(--dc-app-surface);
+  cursor: pointer;
+  transition: border-color var(--dc-app-transition), background var(--dc-app-transition);
+}
+
+.dc-admin-table__action:hover {
+  border-color: var(--dc-app-blue);
+  background: var(--dc-app-blue-soft);
+}
+
+/* ────────────────────────────────────────────────────────────
+   5. FORMULÁRIOS DO ADMINISTRADOR
+   ──────────────────────────────────────────────────────────── */
+
+.dc-admin-form {
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.875rem;
+  padding: 2rem;
+  max-width: 56rem;
+}
+
+.dc-admin-form__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.dc-admin-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.dc-admin-form__field.has-error .dc-admin-form__control input,
+.dc-admin-form__field.has-error .dc-admin-form__control select,
+.dc-admin-form__field.has-error .dc-admin-form__control textarea {
+  border-color: var(--dc-app-danger);
+}
+
+.dc-admin-form__label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+}
+
+.dc-admin-form__label input[type="checkbox"] {
+  margin-right: 0.375rem;
+}
+
+.dc-admin-form__control input,
+.dc-admin-form__control select,
+.dc-admin-form__control textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.5rem;
+  font-family: var(--dc-app-font-body);
+  font-size: 0.875rem;
+  color: var(--dc-app-ink);
+  background: var(--dc-app-surface);
+  transition: border-color var(--dc-app-transition), box-shadow var(--dc-app-transition);
+}
+
+.dc-admin-form__control input:focus,
+.dc-admin-form__control select:focus,
+.dc-admin-form__control textarea:focus {
+  outline: none;
+  border-color: var(--dc-app-blue);
+  box-shadow: 0 0 0 3px var(--dc-app-blue-soft);
+}
+
+.dc-admin-form__help {
+  font-size: 0.75rem;
+  color: var(--dc-app-muted);
+  margin: 0;
+}
+
+.dc-admin-form__error {
+  font-size: 0.75rem;
+  color: var(--dc-app-danger);
+  margin: 0;
+}
+
+.dc-admin-form__alert {
+  padding: 0.875rem 1.125rem;
+  border-radius: 0.5rem;
+  background: rgba(219, 107, 86, 0.1);
+  color: var(--dc-app-danger);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.dc-admin-form__section {
+  border-top: 1px solid var(--dc-app-border);
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+}
+
+.dc-admin-form__section-title {
+  font-family: var(--dc-app-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0 0 0.375rem;
+}
+
+.dc-admin-form__section-desc {
+  font-size: 0.8125rem;
+  color: var(--dc-app-muted);
+  margin: 0 0 1rem;
+}
+
+.dc-admin-form__members {
+  padding: 1rem;
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.625rem;
+  background: var(--dc-app-surface-soft);
+  max-height: 14rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dc-admin-form__members ul,
+.dc-admin-form__members li {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dc-admin-form__members label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background var(--dc-app-transition);
+}
+
+.dc-admin-form__members label:hover {
+  background: var(--dc-app-border);
+}
+
+.dc-admin-form__actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--dc-app-border);
+}
+
+.dc-admin-form__submit {
+  padding: 0.625rem 1.5rem;
+  background: var(--dc-app-blue);
+  color: #fff;
+  font-family: var(--dc-app-font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: opacity var(--dc-app-transition);
+}
+
+.dc-admin-form__submit:hover {
+  opacity: 0.88;
+}
+
+.dc-admin-form__cancel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--dc-app-muted);
+  text-decoration: none;
+  transition: color var(--dc-app-transition);
+}
+
+.dc-admin-form__cancel:hover {
+  color: var(--dc-app-ink);
+}
+
+/* ────────────────────────────────────────────────────────────
+   6. GRID DE CARDS (Formulários e Treinamentos para usuário)
+   ──────────────────────────────────────────────────────────── */
+
+.dc-forms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+  padding: 0;
+}
+
+.dc-forms-grid__card {
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color var(--dc-app-transition), box-shadow var(--dc-app-transition), transform var(--dc-app-transition);
+}
+
+.dc-forms-grid__card:hover {
+  border-color: rgba(79, 124, 255, 0.3);
+  box-shadow: 0 6px 20px rgba(12, 26, 56, 0.08);
+  transform: translateY(-1px);
+}
+
+.dc-forms-grid__card-body {
+  padding: 1.375rem 1.375rem 0.875rem;
+  flex: 1;
+}
+
+.dc-forms-grid__card-folder {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dc-app-blue);
+  margin-bottom: 0.5rem;
+}
+
+.dc-forms-grid__card-title {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0 0 0.5rem;
+  line-height: 1.3;
+}
+
+.dc-forms-grid__card-desc {
+  font-size: 0.8125rem;
+  color: var(--dc-app-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.dc-forms-grid__card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1.375rem;
+  border-top: 1px solid var(--dc-app-border);
+  background: var(--dc-app-surface-soft);
+  gap: 0.75rem;
+}
+
+.dc-forms-grid__card-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1.125rem;
+  background: var(--dc-app-blue);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  border-radius: 0.4375rem;
+  text-decoration: none;
+  transition: opacity var(--dc-app-transition);
+}
+
+.dc-forms-grid__card-cta:hover {
+  opacity: 0.88;
+}
+
+.dc-forms-grid__card-cta--secondary {
+  background: var(--dc-app-surface);
+  color: var(--dc-app-blue);
+  border: 1px solid var(--dc-app-border);
+}
+
+.dc-forms-grid__card-answered {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1a7a46;
+  background: var(--dc-app-green-soft);
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+}
+
+/* ────────────────────────────────────────────────────────────
+   7. TELA DE RESPOSTA DE FORMULÁRIO
+   ──────────────────────────────────────────────────────────── */
+
+.dc-form-response {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.dc-form-response__header {
+  margin-bottom: 2rem;
+}
+
+.dc-form-response__header h1 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0.5rem 0 0.5rem;
+}
+
+.dc-form-response__header p {
+  font-size: 0.9375rem;
+  color: var(--dc-app-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.dc-form-response__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dc-form-response__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.375rem;
+}
+
+.dc-form-response__label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  line-height: 1.4;
+}
+
+.dc-form-response__input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.5rem;
+  font-family: var(--dc-app-font-body);
+  font-size: 0.9375rem;
+  color: var(--dc-app-ink);
+  background: var(--dc-app-surface);
+  transition: border-color var(--dc-app-transition), box-shadow var(--dc-app-transition);
+}
+
+.dc-form-response__input:focus {
+  outline: none;
+  border-color: var(--dc-app-blue);
+  box-shadow: 0 0 0 3px var(--dc-app-blue-soft);
+}
+
+.dc-form-response__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dc-form-response__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--dc-app-ink);
+  cursor: pointer;
+  transition: background var(--dc-app-transition), border-color var(--dc-app-transition);
+}
+
+.dc-form-response__choice:hover {
+  background: var(--dc-app-surface-soft);
+  border-color: var(--dc-app-blue);
+}
+
+.dc-form-response__actions {
+  display: flex;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.dc-form-response__answered {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.875rem;
+}
+
+.dc-form-response__answered-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  background: var(--dc-app-green-soft);
+  color: #1a7a46;
+  font-size: 1.75rem;
+  border-radius: 50%;
+  margin: 0 auto 1.25rem;
+}
+
+.dc-form-response__answered h2 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0 0 0.5rem;
+}
+
+.dc-form-response__answered p {
+  font-size: 0.9375rem;
+  color: var(--dc-app-muted);
+  margin: 0 0 1.5rem;
+}
+
+/* ────────────────────────────────────────────────────────────
+   8. TREINAMENTO — BARRA DE PROGRESSO
+   ──────────────────────────────────────────────────────────── */
+
+.dc-training-card__progress {
+  height: 6px;
+  background: var(--dc-app-surface-soft);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 0.625rem 0 0.25rem;
+}
+
+.dc-training-card__progress-bar {
+  height: 100%;
+  background: var(--dc-app-green);
+  border-radius: 3px;
+  transition: width 500ms ease;
+  min-width: 2px;
+}
+
+.dc-training-card__progress-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--dc-app-muted);
+}
+
+.dc-training-card__meta {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.625rem;
+}
+
+.dc-training-card__meta span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--dc-app-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* ────────────────────────────────────────────────────────────
+   9. TREINAMENTO — DETALHE (overview + lista de módulos)
+   ──────────────────────────────────────────────────────────── */
+
+.dc-training-detail {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.dc-training-detail__header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--dc-app-border);
+}
+
+.dc-training-detail__header h1 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0.5rem 0 0.5rem;
+}
+
+.dc-training-detail__header p {
+  font-size: 0.9375rem;
+  color: var(--dc-app-muted);
+  margin: 0 0 1rem;
+  line-height: 1.6;
+}
+
+.dc-training-detail__meta {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.dc-training-detail__meta span {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--dc-app-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.dc-training-detail__progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-width: 24rem;
+}
+
+.dc-training-detail__progress-wrap span {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--dc-app-muted);
+}
+
+.dc-training-detail__modules h2 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0 0 1rem;
+}
+
+.dc-training-modules-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dc-training-modules-list__item {
+  border-radius: 0.625rem;
+  border: 1px solid var(--dc-app-border);
+  background: var(--dc-app-surface);
+  transition: border-color var(--dc-app-transition);
+}
+
+.dc-training-modules-list__item:hover {
+  border-color: rgba(79, 124, 255, 0.4);
+}
+
+.dc-training-modules-list__item.is-complete {
+  border-color: var(--dc-app-green-soft);
+  background: rgba(54, 194, 117, 0.04);
+}
+
+.dc-training-modules-list__item.is-current {
+  border-color: var(--dc-app-blue);
+}
+
+.dc-training-modules-list__link {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.125rem;
+  text-decoration: none;
+  color: var(--dc-app-ink);
+}
+
+.dc-training-modules-list__check {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--dc-app-border);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--dc-app-muted);
+  background: var(--dc-app-surface);
+}
+
+.dc-training-modules-list__item.is-complete .dc-training-modules-list__check {
+  background: var(--dc-app-green);
+  border-color: var(--dc-app-green);
+  color: #fff;
+}
+
+.dc-training-modules-list__item.is-current .dc-training-modules-list__check {
+  background: var(--dc-app-blue-soft);
+  border-color: var(--dc-app-blue);
+  color: var(--dc-app-blue);
+}
+
+.dc-training-modules-list__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.dc-training-modules-list--compact .dc-training-modules-list__link {
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.dc-training-modules-list--compact .dc-training-modules-list__check {
+  width: 1.375rem;
+  height: 1.375rem;
+  font-size: 0.75rem;
+}
+
+/* ────────────────────────────────────────────────────────────
+   10. TREINAMENTO — LEITOR DE MÓDULO
+   ──────────────────────────────────────────────────────────── */
+
+.dc-training-module {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  min-height: calc(100vh - 5rem);
+}
+
+.dc-training-module__header {
+  grid-column: 1 / -1;
+  padding: 1.5rem 2rem 1.25rem;
+  border-bottom: 1px solid var(--dc-app-border);
+  background: var(--dc-app-surface);
+}
+
+.dc-training-module__header h1 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0.5rem 0 0.75rem;
+}
+
+.dc-training-module__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dc-training-module__progress span {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--dc-app-muted);
+  white-space: nowrap;
+}
+
+.dc-training-module__progress .dc-training-card__progress {
+  flex: 1;
+  max-width: 20rem;
+  margin: 0;
+}
+
+.dc-training-module__sidebar {
+  padding: 1.5rem 1.25rem;
+  background: var(--dc-app-surface-soft);
+  border-right: 1px solid var(--dc-app-border);
+  overflow-y: auto;
+  position: sticky;
+  top: 5rem;
+  max-height: calc(100vh - 5rem);
+}
+
+.dc-training-module__sidebar h3 {
+  font-family: var(--dc-app-font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dc-app-muted);
+  margin: 0 0 0.875rem;
+}
+
+.dc-training-module__content {
+  padding: 2.5rem 2.5rem 4rem;
+  overflow-y: auto;
+}
+
+.dc-training-module__video {
+  background: #000;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  aspect-ratio: 16 / 9;
+}
+
+.dc-training-module__video iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dc-training-module__pdf {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dc-training-module__pdf iframe {
+  border-radius: 0.5rem;
+  border: 1px solid var(--dc-app-border);
+}
+
+.dc-training-module__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--dc-app-border);
+  flex-wrap: wrap;
+}
+
+/* ────────────────────────────────────────────────────────────
+   11. PLACEHOLDER DE MÓDULO EM CONSTRUÇÃO
+   ──────────────────────────────────────────────────────────── */
+
+.dc-module-placeholder {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.dc-module-placeholder__hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--dc-app-border);
+}
+
+.dc-module-placeholder__eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dc-app-blue);
+}
+
+.dc-module-placeholder__hero h1 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0;
+}
+
+.dc-module-placeholder__hero p {
+  font-size: 0.9375rem;
+  color: var(--dc-app-muted);
+  margin: 0;
+  max-width: 44rem;
+  line-height: 1.6;
+}
+
+.dc-module-placeholder__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.dc-module-placeholder__badge--soon {
+  background: var(--dc-app-accent-soft);
+  color: #7a5400;
+}
+
+.dc-module-placeholder__alert {
+  padding: 0.875rem 1.125rem;
+  border-radius: 0.5rem;
+  background: var(--dc-app-green-soft);
+  color: #1a7a46;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.dc-module-placeholder__empty {
+  text-align: center;
+  padding: 3.5rem 2rem;
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 1rem;
+}
+
+.dc-module-placeholder__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  background: var(--dc-app-surface-soft);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 1.125rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--dc-app-muted);
+  font-family: var(--dc-app-font-display);
+  margin-bottom: 1.25rem;
+}
+
+.dc-module-placeholder__empty h2 {
+  font-family: var(--dc-app-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--dc-app-ink);
+  margin: 0 0 0.5rem;
+}
+
+.dc-module-placeholder__empty p {
+  font-size: 0.9375rem;
+  color: var(--dc-app-muted);
+  margin: 0 0 0.625rem;
+  max-width: 32rem;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+
+.dc-module-placeholder__features {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem auto 0;
+  max-width: 28rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dc-module-placeholder__features li {
+  font-size: 0.875rem;
+  color: var(--dc-app-muted);
+  padding-left: 1.25rem;
+  position: relative;
+}
+
+.dc-module-placeholder__features li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--dc-app-blue);
+  font-size: 0.75rem;
+}
+
+/* ────────────────────────────────────────────────────────────
+   12. RELATÓRIOS DE USO
+   ──────────────────────────────────────────────────────────── */
+
+.dc-responses-table {
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.875rem;
+  overflow: auto;
+  margin-top: 1.5rem;
+}
+
+.dc-responses-table__head {
+  display: grid;
+  padding: 0.75rem 1.25rem;
+  background: var(--dc-app-surface-soft);
+  border-bottom: 1px solid var(--dc-app-border);
+  min-width: 40rem;
+}
+
+.dc-responses-table__head span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dc-app-muted);
+}
+
+.dc-responses-table__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.dc-responses-table__row {
+  display: grid;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--dc-app-border);
+  align-items: center;
+  min-width: 40rem;
+}
+
+.dc-responses-table__row:last-child {
+  border-bottom: none;
+}
+
+.dc-responses-table__cell {
+  font-size: 0.875rem;
+  color: var(--dc-app-ink);
+}
+
+/* ────────────────────────────────────────────────────────────
+   13. CAMPO DINÂMICO DO EDITOR DE FORMULÁRIOS/TREINAMENTOS
+   ──────────────────────────────────────────────────────────── */
+
+.dc-form-field-row,
+[data-module-row] {
+  background: var(--dc-app-surface);
+  border: 1px solid var(--dc-app-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  margin-bottom: 0.875rem;
+  transition: border-color var(--dc-app-transition);
+}
+
+.dc-form-field-row:focus-within,
+[data-module-row]:focus-within {
+  border-color: var(--dc-app-blue);
+}
+
+.dc-form-field-row__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.125rem;
+  background: var(--dc-app-surface-soft);
+  border-bottom: 1px solid var(--dc-app-border);
+}
+
+.dc-form-field-row__header strong {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--dc-app-muted);
+}
+
+.dc-form-field-row__remove {
+  padding: 0.2rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--dc-app-danger);
+  background: rgba(219, 107, 86, 0.08);
+  border: none;
+  border-radius: 0.3125rem;
+  cursor: pointer;
+  transition: background var(--dc-app-transition);
+}
+
+.dc-form-field-row__remove:hover {
+  background: rgba(219, 107, 86, 0.16);
+}
+
+.dc-form-field-row__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+  align-items: end;
+}
+
+.dc-form-field-row__options {
+  padding: 0 1.125rem 1rem;
+}
+
+.dc-form-field-row__options.is-hidden {
+  display: none;
+}
+
+.dc-form-field-row__add-area {
+  text-align: center;
+  padding: 0.75rem 0;
+}
+
+/* ────────────────────────────────────────────────────────────
+   14. ESTADOS VAZIOS GLOBAIS
+   ──────────────────────────────────────────────────────────── */
+
+.dc-sm-documents__empty-hint {
+  text-align: center;
+  padding: 2.5rem 2rem;
+  font-size: 0.875rem;
+  color: var(--dc-app-muted);
+}
+
+/* ────────────────────────────────────────────────────────────
+   15. RESPONSIVIDADE
+   ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 960px) {
+  .dc-training-module {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-training-module__sidebar {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--dc-app-border);
+  }
+}
+
+@media (max-width: 760px) {
+  .dc-admin__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-forms-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-admin-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-admin-table__head,
+  .dc-admin-table__row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dc-form-field-row__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-training-module__content {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .dc-gestao-subnav {
+    overflow-x: auto;
+    padding: 0 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dc-admin-table__head,
+  .dc-admin-table__row {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-form-response {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .dc-training-detail {
+    padding: 1.5rem 1rem 2rem;
+  }
+}

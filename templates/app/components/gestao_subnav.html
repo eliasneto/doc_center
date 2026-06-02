@@ -1,0 +1,20 @@
+<nav class="dc-gestao-subnav" aria-label="Sub-modulos da Gestao">
+  <a
+    href="{% url 'system-manager-documents' %}"
+    class="dc-gestao-subnav__item{% if gestao_active_sub == 'documents' %} is-active{% endif %}"
+  >
+    Documentos
+  </a>
+  <a
+    href="{% url 'gestao-forms' %}"
+    class="dc-gestao-subnav__item{% if gestao_active_sub == 'forms' %} is-active{% endif %}"
+  >
+    Formulario
+  </a>
+  <a
+    href="{% url 'gestao-trainings' %}"
+    class="dc-gestao-subnav__item{% if gestao_active_sub == 'training' %} is-active{% endif %}"
+  >
+    Treinamento
+  </a>
+</nav>

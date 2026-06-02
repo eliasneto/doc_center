@@ -1,0 +1,75 @@
+<section class="dc-app-dashboard">
+  <header class="dc-app-dashboard__hero">
+    <span class="dc-app-dashboard__eyebrow">{{ dashboard_eyebrow|default:"Modulo Documentos" }}</span>
+    <h1>{{ dashboard_title|default:"Painel geral" }}</h1>
+    <p>
+      {{ dashboard_subtitle|default:"Acompanhe rapidamente o estado da documentacao corporativa, os fluxos editoriais e os modulos previstos para a evolucao do DocControl." }}
+    </p>
+  </header>
+
+  <section class="dc-app-dashboard__metrics" aria-label="Resumo do modulo">
+    {% if dashboard_cards %}
+      {% for card in dashboard_cards %}
+        <article class="dc-app-metric-card">
+          <span class="dc-app-metric-card__icon">{{ card.icon|default:"--" }}</span>
+          <strong class="dc-app-metric-card__value">{{ card.value|default:"0" }}</strong>
+          <h2 class="dc-app-metric-card__title">{{ card.title }}</h2>
+          {% if card.description %}
+            <p class="dc-app-metric-card__description">{{ card.description }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    {% else %}
+      <article class="dc-app-metric-card">
+        <span class="dc-app-metric-card__icon is-accent">PUB</span>
+        <strong class="dc-app-metric-card__value">0</strong>
+        <h2 class="dc-app-metric-card__title">Documentos publicados</h2>
+        <p class="dc-app-metric-card__description">Conteudos disponiveis para consulta dos usuarios finais.</p>
+      </article>
+
+      <article class="dc-app-metric-card">
+        <span class="dc-app-metric-card__icon is-blue">RAS</span>
+        <strong class="dc-app-metric-card__value">0</strong>
+        <h2 class="dc-app-metric-card__title">Rascunhos ativos</h2>
+        <p class="dc-app-metric-card__description">Documentos em construcao ou revisao interna.</p>
+      </article>
+
+      <article class="dc-app-metric-card">
+        <span class="dc-app-metric-card__icon is-green">APR</span>
+        <strong class="dc-app-metric-card__value">0</strong>
+        <h2 class="dc-app-metric-card__title">Aguardando aprovacao</h2>
+        <p class="dc-app-metric-card__description">Itens pendentes de publicacao ou retirada.</p>
+      </article>
+    {% endif %}
+  </section>
+
+  <section class="dc-app-dashboard__grid">
+    <article class="dc-app-panel">
+      <div class="dc-app-panel__heading">
+        <span class="dc-app-panel__kicker">Acesso rapido</span>
+        <h2>Fluxos principais do MVP</h2>
+      </div>
+      <ul class="dc-app-panel__list">
+        <li>Criar documentos diretamente dentro do sistema.</li>
+        <li>Gerenciar classificacao de documentos por tipo principal e subcategoria.</li>
+        <li>Controlar rascunho, aprovacao e publicacao de conteudos.</li>
+      </ul>
+    </article>
+
+    <article class="dc-app-panel">
+      <div class="dc-app-panel__heading">
+        <span class="dc-app-panel__kicker">Planejamento</span>
+        <h2>Modulos futuros ja reservados</h2>
+      </div>
+      <div class="dc-app-panel__tags">
+        <span>Formularios</span>
+        <span>Academia Howbe</span>
+        <span>Trilhas de conhecimento</span>
+        <span>Certificacoes</span>
+      </div>
+      <p class="dc-app-panel__footnote">
+        A navegacao ja prepara o terreno para as proximas entregas do produto, sem ativar funcionalidades fora do escopo da V1.
+      </p>
+    </article>
+  </section>
+</section>

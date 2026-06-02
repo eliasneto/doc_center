@@ -1,0 +1,789 @@
+{% extends "app/layouts/authenticated_base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/app/system-manager-documents.css' %}?v=20260531">
+  <style>
+    /* ── Layout normal: 2 colunas ─────────────────── */
+    .doc-editor-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .doc-editor-sidebar {
+      position: sticky;
+      top: 5.5rem;
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+    }
+    .doc-editor-sidebar::-webkit-scrollbar { width: 4px; }
+    .doc-editor-sidebar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    /* ── Altura mínima do editor em modo normal ────── */
+    .dc-sm-editor__canvas { min-height: 540px; }
+    .dc-sm-editor__visual-panel,
+    .dc-sm-editor__surface { min-height: 480px; }
+
+    /* ── Focus mode: container fullscreen SEM scroll ─ */
+    .dc-sm-documents--create.is-focus-mode {
+      z-index: 9999 !important;
+      overflow: hidden !important;           /* tela fixa, SEM scroll externo */
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 0.75rem !important;
+      gap: 0.5rem !important;
+    }
+
+    /* Form preenche o espaço restante */
+    .dc-sm-documents--create.is-focus-mode > form {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+    }
+
+    /* Layout: oculta sidebar, coluna única, filhos esticam 100% */
+    .dc-sm-documents--create.is-focus-mode .doc-editor-layout {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;   /* ← corrige o left-align */
+      flex: 1 !important;
+      min-height: 0 !important;
+    }
+    .dc-sm-documents--create.is-focus-mode .doc-editor-sidebar {
+      display: none !important;
+    }
+    .dc-sm-documents--create.is-focus-mode .doc-editor-main {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    /* Card do editor: cresce e esconde overflow */
+    .dc-sm-documents--create.is-focus-mode #doc-editor-card {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      border-radius: 0.75rem !important;
+    }
+
+    /* Field wrapper: coluna flex */
+    .dc-sm-documents--create.is-focus-mode #doc-editor-field {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    /* Editor container: coluna flex */
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    /* Oculta cabeçalho e subnav no modo foco — só o editor */
+    .dc-sm-documents--create.is-focus-mode .doc-editor-page-header,
+    .dc-sm-documents--create.is-focus-mode .dc-gestao-subnav {
+      display: none !important;
+    }
+
+    /* Canvas: ÚNICO elemento com scroll próprio + largura total */
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor__canvas {
+      flex: 1 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      max-width: none !important;
+      width: 100% !important;
+    }
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor__visual-panel {
+      min-height: 400px !important;
+      max-width: none !important;
+      width: 100% !important;
+    }
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor__surface {
+      min-height: 400px !important;
+      height: auto !important;
+      max-width: none !important;
+      width: 100% !important;
+      padding: 1.5rem 4rem !important;       /* margem interna do "papel" */
+    }
+
+    /* ── Largura total + corrige max-w do Tailwind ── */
+    .dc-sm-documents--create.is-focus-mode {
+      padding: 0.75rem 1rem !important;
+      max-width: 100vw !important;
+      width: 100vw !important;
+      margin: 0 !important;
+    }
+
+    /* Card: mantém cor e visual do sistema */
+    .dc-sm-documents--create.is-focus-mode #doc-editor-card {
+      background: rgba(255,255,255,0.72) !important;
+      backdrop-filter: blur(8px) !important;
+      border-radius: 1rem !important;
+      border: 1px solid rgba(255,255,255,0.6) !important;
+      box-shadow: 0 8px 32px rgba(12,26,56,0.08) !important;
+      width: 100% !important;
+      max-width: none !important;
+    }
+
+    /* Field e editor: largura total sem remover cores */
+    .dc-sm-documents--create.is-focus-mode #doc-editor-field,
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor {
+      width: 100% !important;
+      max-width: none !important;
+    }
+
+    /* Toolbar e control bar: largura total */
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor__control-bar,
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor__toolbar {
+      width: 100% !important;
+      max-width: none !important;
+    }
+
+    /* Canvas e painel: largura total, canvas com scroll */
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor__canvas {
+      flex: 1 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      max-width: none !important;
+      width: 100% !important;
+    }
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor__visual-panel {
+      min-height: 500px !important;
+      max-width: none !important;
+      width: 100% !important;
+    }
+    /* Área de escrita: padding interno para respirar, sem max-width */
+    .dc-sm-documents--create.is-focus-mode .dc-sm-editor__surface {
+      min-height: 500px !important;
+      height: auto !important;
+      max-width: none !important;
+      width: 100% !important;
+      padding: 2rem 3rem !important;
+    }
+
+    @media (max-width: 1024px) {
+      .doc-editor-layout { grid-template-columns: 1fr; }
+      .doc-editor-sidebar { position: static; max-height: none; }
+    }
+  </style>
+{% endblock %}
+
+{% block app_content %}
+{% with gestao_active_sub="documents" %}
+  {% include "app/components/gestao_subnav.html" %}
+{% endwith %}
+
+<div class="px-6 py-6 max-w-[1400px] mx-auto dc-sm-documents--create">
+
+  <!-- Header compacto (oculto no modo foco) -->
+  <div class="doc-editor-page-header flex items-center justify-between gap-4 mb-6">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-[0.15em] text-ageis-yellow mb-0.5">Gestao / Documentos</p>
+      <h1 class="text-xl font-black text-gray-900 tracking-tight">{{ form_title|default:"Criar documento" }}</h1>
+    </div>
+    <a href="{{ gestao_documents_url }}"
+       class="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+       style="text-decoration:none">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      Voltar
+    </a>
+  </div>
+
+  <form
+    method="post"
+    action="{{ form_action }}"
+    data-sm-document-form
+    data-create-url="{{ form_action }}"
+    data-attachment-upload-url="{{ attachment_upload_url }}"
+    data-link-options-url="{{ link_options_url }}"
+  >
+    {% csrf_token %}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+    {% if form.non_field_errors %}
+      <div class="flex items-start gap-3 bg-red-50 border border-red-100 rounded-2xl p-4 mb-5">
+        <i data-lucide="alert-circle" class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5"></i>
+        <div class="text-sm font-semibold text-red-700 space-y-1">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="doc-editor-layout">
+
+      <!-- ══════════════════════════════════════
+           COLUNA ESQUERDA — Metadados (sidebar)
+           ══════════════════════════════════════ -->
+      <div class="doc-editor-sidebar space-y-4">
+
+        <!-- Bloco 1: Identificação -->
+        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+            <p class="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">Identificacao</p>
+          </div>
+          <div class="p-4 space-y-4">
+            <div class="space-y-1">
+              <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Titulo *</label>
+              <input type="text" name="title" value="{{ form.title.value|default:'' }}"
+                placeholder="Nome do documento"
+                class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-800 outline-none"
+                style="font-family:inherit"
+                onfocus="this.style.borderColor='#FFC107';this.style.boxShadow='0 0 0 2px rgba(255,193,7,0.15)'"
+                onblur="this.style.borderColor='';this.style.boxShadow=''"
+                required>
+              {% for err in form.title.errors %}<p class="text-xs font-semibold text-red-600 mt-0.5">{{ err }}</p>{% endfor %}
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Codigo</label>
+                <input type="text" name="document_code" value="{{ form.document_code.value|default:'' }}"
+                  placeholder="PO-001"
+                  class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-800 outline-none font-mono"
+                  style="font-family:monospace"
+                  onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">
+              </div>
+              <div class="space-y-1">
+                <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Setor</label>
+                <select name="sector"
+                  class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-800 outline-none"
+                  style="font-family:inherit"
+                  onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">
+                  <option value="">Sem setor</option>
+                  {% for c in form.sector.field.queryset %}
+                    <option value="{{ c.pk }}" {% if form.sector.value|stringformat:"s" == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Descricao</label>
+              <textarea name="description" rows="2"
+                placeholder="Resumo curto para listagens..."
+                class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-800 outline-none resize-none"
+                style="font-family:inherit"
+                onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">{{ form.description.value|default:'' }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 2: Classificação -->
+        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+            <p class="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">Classificacao</p>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="space-y-1">
+              <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Pasta</label>
+              <select name="folder"
+                class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-800 outline-none"
+                style="font-family:inherit"
+                onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">
+                <option value="">Sem pasta</option>
+                {% for c in form.folder.field.queryset %}
+                  <option value="{{ c.pk }}" {% if form.folder.value|stringformat:"s" == c.pk|stringformat:"s" %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <!-- Etiquetas de cor -->
+            <div class="space-y-2">
+              <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Etiquetas de cor</label>
+              <!-- Hidden input que o form lê -->
+              <input type="hidden" name="tags" data-tags-input value="{{ form.tags.value|default:'' }}">
+              <!-- Paleta de cores -->
+              <div class="dc-color-picker" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.625rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:0.625rem">
+                {% for color in color_palette %}
+                  <button type="button"
+                    class="dc-color-swatch"
+                    data-color="{{ color.hex }}"
+                    title="{{ color.name }}"
+                    style="
+                      width:1.75rem;height:1.75rem;border-radius:50%;
+                      background:{{ color.hex }};border:2px solid transparent;
+                      cursor:pointer;position:relative;transition:transform 0.1s,box-shadow 0.1s;
+                      outline:none;flex-shrink:0
+                    ">
+                  </button>
+                {% endfor %}
+              </div>
+              <p class="text-[10px] text-gray-400">Clique para selecionar etiquetas de cor para o documento.</p>
+            </div>
+
+            <!-- Criador / Atualizador (somente em edição) -->
+            {% if editing_document %}
+            <div class="space-y-1 pt-1 border-t border-gray-100">
+              <p class="text-[10px] font-black uppercase tracking-[0.12em] text-gray-400 mb-1.5">Historico</p>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-gray-400 font-semibold">Criado por</span>
+                  <span class="font-bold text-gray-700">{{ editing_document.created_by.display_name }}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-gray-400 font-semibold">Atualizado por</span>
+                  <span class="font-bold text-gray-700">{{ editing_document.updated_by.display_name }}</span>
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <div class="space-y-1 pt-1 border-t border-gray-100">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-gray-400 font-semibold">Criado por</span>
+                <span class="font-bold text-gray-700">{{ current_user_name }}</span>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Bloco 3: Controle de validade -->
+        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+            <p class="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">Controle</p>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="space-y-1">
+              <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Data de validade</label>
+              <input type="date" name="expires_at" value="{{ form.expires_at.value|default:'' }}"
+                class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-800 outline-none"
+                style="font-family:inherit"
+                onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">
+              <p class="text-[10px] text-gray-400">Badge "Vencido" ao ultrapassar</p>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Data de revisao</label>
+              <input type="date" name="review_at" value="{{ form.review_at.value|default:'' }}"
+                class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-800 outline-none"
+                style="font-family:inherit"
+                onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 4: Acesso -->
+        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+            <p class="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">Acesso</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">Sem selecao = ninguem pode ver.</p>
+          </div>
+          <div class="p-4">
+            <div class="space-y-1.5">
+              {% for c in form.access_groups.field.queryset %}
+                <label class="flex items-center gap-2 p-2.5 rounded-lg border border-gray-100 cursor-pointer hover:border-ageis-yellow/40 hover:bg-ageis-yellow/5 transition-all">
+                  <input type="checkbox" name="access_groups" value="{{ c.pk }}"
+                    {% if c.pk in form.access_groups.value %}checked{% endif %}
+                    class="w-3.5 h-3.5 accent-ageis-yellow flex-shrink-0">
+                  <span class="text-xs font-semibold text-gray-700">{{ c.name }}</span>
+                </label>
+              {% empty %}
+                <p class="text-xs text-gray-400">Nenhum grupo cadastrado.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 5: Aceite -->
+        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+            <p class="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">Conformidade</p>
+          </div>
+          <div class="p-4 space-y-4">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <div class="relative flex-shrink-0">
+                <input type="checkbox" name="require_acceptance"
+                  {% if form.require_acceptance.value %}checked{% endif %}
+                  class="sr-only peer">
+                <div class="w-9 h-5 bg-gray-200 rounded-full peer-checked:bg-ageis-yellow transition-colors"></div>
+                <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+              </div>
+              <span class="text-xs font-bold text-gray-800">Exigir aceite de leitura</span>
+            </label>
+            <div class="space-y-1">
+              <label class="block text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">Formulario vinculado</label>
+              <select name="linked_form"
+                class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-800 outline-none"
+                style="font-family:inherit"
+                onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">
+                <option value="">Aceite simples (botao)</option>
+                {% for c in form.linked_form.field.queryset %}
+                  <option value="{{ c.pk }}" {% if form.linked_form.value|stringformat:"s" == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>
+                {% endfor %}
+              </select>
+              <p class="text-[10px] text-gray-400 mt-1">Apenas formularios publicados podem ser vinculados. O usuario responde o formulario para confirmar a leitura.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ações (dentro da sidebar para ficar próximo dos campos) -->
+        <div class="flex flex-col gap-2">
+          <button type="submit"
+            class="w-full flex items-center justify-center gap-2 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 active:scale-[0.98] transition-all">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            Salvar rascunho
+          </button>
+          <a href="{{ gestao_documents_url }}"
+            class="w-full flex items-center justify-center py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-800 rounded-2xl hover:bg-white transition-colors"
+            style="text-decoration:none">
+            Cancelar
+          </a>
+        </div>
+
+      </div><!-- /sidebar -->
+
+      <!-- ══════════════════════════════
+           COLUNA DIREITA — Editor rico
+           ══════════════════════════════ -->
+      <div class="flex flex-col doc-editor-main">
+        <div id="doc-editor-card" class="bg-white rounded-2xl border border-gray-200 shadow-sm flex-1 flex flex-col">
+          <div class="px-5 py-3 border-b border-gray-100 bg-gray-50 flex-shrink-0">
+            <p class="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">Conteudo</p>
+            <h2 class="text-sm font-black text-gray-900 mt-0.5">Editor de documento</h2>
+          </div>
+
+          {% with field=form.content %}
+            <div id="doc-editor-field" class="dc-sm-form-field dc-sm-form-field--editor flex-1 flex flex-col{% if field.errors %} has-error{% endif %}">
+              <div class="dc-sm-editor" data-sm-editor data-placeholder="Monte aqui o primeiro rascunho visual da documentacao.">
+
+                <div class="dc-sm-editor__control-bar">
+                  <div class="dc-sm-editor__mode-switch" role="tablist" aria-label="Modo de edicao">
+                    <button type="button" class="dc-sm-editor__mode-button is-active" data-sm-editor-mode="visual" role="tab" aria-selected="true">Visual</button>
+                    <button type="button" class="dc-sm-editor__mode-button" data-sm-editor-mode="html" role="tab" aria-selected="false">HTML avancado</button>
+                  </div>
+                  <div class="dc-sm-editor__top-actions">
+                    <span class="dc-sm-editor__status-pill" data-sm-editor-status>Editor visual ativo</span>
+                    <button type="button" class="dc-sm-documents__button dc-sm-documents__button--ghost dc-sm-documents__button--compact dc-sm-editor__focus-button" data-sm-focus-toggle aria-pressed="false">Expandir editor</button>
+                  </div>
+                </div>
+
+                <div class="dc-sm-editor__toolbar" data-sm-editor-toolbar>
+
+                  <!-- Linha 1: Tipografia + formatação + alinhamento -->
+                  <div class="dc-sm-editor__toolbar-row">
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--text" data-sm-editor-block="P">Texto</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--text" data-sm-editor-block="H2">H2</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--text" data-sm-editor-block="H3">H3</button>
+                    <span class="dc-sm-editor__tool-sep"></span>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="bold"><strong>B</strong></button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="italic"><em>I</em></button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="underline"><u>U</u></button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="strikeThrough" title="Tachado"><s>S</s></button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" onclick="dcEditorInlineCode()" title="Codigo inline"><code style="font-size:0.8em">&lt;/&gt;</code></button>
+                    <span class="dc-sm-editor__tool-sep"></span>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="insertUnorderedList">Lista</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="insertOrderedList">Numerada</button>
+                    <span class="dc-sm-editor__tool-sep"></span>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--align" data-sm-editor-command="justifyLeft">≡</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--align" data-sm-editor-command="justifyCenter">≡</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--align" data-sm-editor-command="justifyRight">≡</button>
+                    <span class="dc-sm-editor__tool-sep"></span>
+                    <!-- Tamanho de fonte como botões numerados -->
+                    <button type="button" class="dc-sm-editor__tool" onclick="dcEditorFontSize('11px')" title="11px" style="font-size:0.65rem;font-weight:700;min-width:1.8rem">11</button>
+                    <button type="button" class="dc-sm-editor__tool" onclick="dcEditorFontSize('14px')" title="14px" style="font-size:0.72rem;font-weight:700;min-width:1.8rem">14</button>
+                    <button type="button" class="dc-sm-editor__tool" onclick="dcEditorFontSize('18px')" title="18px" style="font-size:0.78rem;font-weight:700;min-width:1.8rem">18</button>
+                    <button type="button" class="dc-sm-editor__tool" onclick="dcEditorFontSize('24px')" title="24px" style="font-size:0.82rem;font-weight:700;min-width:1.8rem">24</button>
+                    <button type="button" class="dc-sm-editor__tool" onclick="dcEditorFontSize('32px')" title="32px" style="font-size:0.85rem;font-weight:700;min-width:1.8rem">32</button>
+                  </div>
+
+                  <!-- Linha 2: Cores (dropdown compacto) + callouts + tabela + assets -->
+                  <div class="dc-sm-editor__toolbar-row">
+
+                    <!-- Cor do texto — dropdown popover -->
+                    <div class="dc-color-picker-wrap" style="position:relative;display:inline-block">
+                      <button type="button" id="btn-color-text" onclick="dcTogglePicker('picker-text')"
+                        class="dc-sm-editor__tool" title="Cor do texto"
+                        style="display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:0.2rem 0.4rem;min-width:2rem">
+                        <span style="font-weight:900;font-size:0.85rem;line-height:1;color:var(--dc-cur-color,#1a202c)">A</span>
+                        <span id="cur-color-bar" style="display:block;width:1.1rem;height:3px;border-radius:2px;background:var(--dc-cur-color,#1a202c)"></span>
+                      </button>
+                      <div id="picker-text" style="display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:9999;background:white;border:1px solid #e2e8f0;border-radius:0.625rem;padding:0.625rem;box-shadow:0 8px 24px rgba(0,0,0,0.12);min-width:11rem">
+                        <p style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#8f9cbc;margin:0 0 0.4rem">Cor do texto</p>
+                        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:0.5rem">
+                          <button type="button" onclick="dcEditorForeColor('#1a202c');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#1a202c;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Preto"></button>
+                          <button type="button" onclick="dcEditorForeColor('#e53e3e');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#e53e3e;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Vermelho"></button>
+                          <button type="button" onclick="dcEditorForeColor('#dd6b20');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#dd6b20;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Laranja"></button>
+                          <button type="button" onclick="dcEditorForeColor('#d69e2e');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#d69e2e;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Amarelo"></button>
+                          <button type="button" onclick="dcEditorForeColor('#38a169');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#38a169;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Verde"></button>
+                          <button type="button" onclick="dcEditorForeColor('#3182ce');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#3182ce;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Azul"></button>
+                          <button type="button" onclick="dcEditorForeColor('#805ad5');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#805ad5;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Roxo"></button>
+                          <button type="button" onclick="dcEditorForeColor('#d53f8c');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#d53f8c;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Rosa"></button>
+                          <button type="button" onclick="dcEditorForeColor('#718096');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#718096;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Cinza"></button>
+                          <button type="button" onclick="dcEditorForeColor('#ffffff');dcTogglePicker('picker-text')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#ffffff;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Branco"></button>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.72rem;color:#4a5568">
+                          <input type="color" value="#1a202c" onchange="dcEditorForeColor(this.value)" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;border:1px solid #e2e8f0;cursor:pointer;padding:0">
+                          Cor personalizada
+                        </label>
+                      </div>
+                    </div>
+
+                    <!-- Realce — dropdown popover -->
+                    <div class="dc-color-picker-wrap" style="position:relative;display:inline-block">
+                      <button type="button" onclick="dcTogglePicker('picker-hilite')"
+                        class="dc-sm-editor__tool" title="Realce de fundo"
+                        style="display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:0.2rem 0.4rem;min-width:2rem">
+                        <span style="font-weight:900;font-size:0.78rem;line-height:1;color:#1a202c">AB</span>
+                        <span id="cur-hilite-bar" style="display:block;width:1.4rem;height:3px;border-radius:2px;background:#fefcbf"></span>
+                      </button>
+                      <div id="picker-hilite" style="display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:9999;background:white;border:1px solid #e2e8f0;border-radius:0.625rem;padding:0.625rem;box-shadow:0 8px 24px rgba(0,0,0,0.12);min-width:10rem">
+                        <p style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#8f9cbc;margin:0 0 0.4rem">Realce</p>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:0.5rem">
+                          <button type="button" onclick="dcEditorHilite('#fefcbf');dcTogglePicker('picker-hilite')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#fefcbf;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Amarelo"></button>
+                          <button type="button" onclick="dcEditorHilite('#feebc8');dcTogglePicker('picker-hilite')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#feebc8;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Laranja"></button>
+                          <button type="button" onclick="dcEditorHilite('#fed7d7');dcTogglePicker('picker-hilite')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#fed7d7;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Vermelho"></button>
+                          <button type="button" onclick="dcEditorHilite('#c6f6d5');dcTogglePicker('picker-hilite')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#c6f6d5;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Verde"></button>
+                          <button type="button" onclick="dcEditorHilite('#bee3f8');dcTogglePicker('picker-hilite')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#bee3f8;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Azul"></button>
+                          <button type="button" onclick="dcEditorHilite('#e9d8fd');dcTogglePicker('picker-hilite')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#e9d8fd;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Roxo"></button>
+                          <button type="button" onclick="dcEditorHilite('#f0fff4');dcTogglePicker('picker-hilite')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#f0fff4;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Verde claro"></button>
+                          <button type="button" onclick="dcEditorHilite('#fff5f5');dcTogglePicker('picker-hilite')" style="width:1.5rem;height:1.5rem;border-radius:0.25rem;background:#fff5f5;border:1px solid rgba(0,0,0,0.12);cursor:pointer;padding:0" title="Vermelho claro"></button>
+                        </div>
+                        <button type="button" onclick="dcEditorHilite('transparent');dcTogglePicker('picker-hilite')"
+                          style="width:100%;padding:0.25rem;font-size:0.72rem;color:#718096;border:1px dashed #e2e8f0;border-radius:0.375rem;background:white;cursor:pointer">
+                          ✕ Remover realce
+                        </button>
+                      </div>
+                    </div>
+
+                    <span class="dc-sm-editor__tool-sep"></span>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--success" data-sm-editor-callout="success">Sucesso</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--warning" data-sm-editor-callout="warning">Aviso</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--danger" data-sm-editor-callout="danger">Atencao</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-insert="table">Tabela</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-table-action="add-row">+ Linha</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-table-action="add-column">+ Coluna</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-table-action="remove-row">- Linha</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-table-action="remove-column">- Coluna</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--asset" data-sm-editor-insert="link">Link</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--asset" data-sm-editor-insert="image">Imagem</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--asset" data-sm-editor-insert="attachment">Anexo</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--history" data-sm-editor-command="undo">Desfazer</button>
+                    <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--history" data-sm-editor-command="redo">Refazer</button>
+                  </div>
+                </div>
+
+                <div class="dc-sm-editor__canvas" style="min-height: calc(100vh - 22rem);">
+                  <div class="dc-sm-editor__visual-panel" data-sm-editor-visual-panel>
+                    <div class="dc-sm-editor__surface" contenteditable="true" data-sm-visual-editor aria-label="Editor visual do documento"></div>
+                  </div>
+                  <div class="dc-sm-editor__html-panel is-hidden" data-sm-editor-html-panel>
+                    <label for="sm-editor-html-panel" class="dc-sm-form-field__label">HTML</label>
+                    <textarea id="sm-editor-html-panel" class="dc-sm-editor__html-input" data-sm-html-editor spellcheck="false"></textarea>
+                  </div>
+                </div>
+
+                <div class="dc-sm-editor__storage">{{ field }}</div>
+              </div>
+
+              <!-- Modal Anexo -->
+              <div class="dc-sm-editor__attachment-modal is-hidden" data-sm-attachment-modal>
+                <div class="dc-sm-editor__attachment-dialog" role="dialog" aria-modal="true" aria-labelledby="dc-sm-attachment-title">
+                  <div class="dc-sm-editor__attachment-header">
+                    <div><span class="dc-sm-documents__panel-kicker">Anexo</span><h3 id="dc-sm-attachment-title">Anexar documento</h3></div>
+                    <button type="button" class="dc-sm-editor__attachment-close" data-sm-attachment-close aria-label="Fechar">×</button>
+                  </div>
+                  <div class="dc-sm-editor__attachment-body">
+                    <label class="dc-sm-form-field"><span class="dc-sm-form-field__label">Nome do anexo</span><span class="dc-sm-form-field__control"><input type="text" data-sm-attachment-label placeholder="Ex.: Procedimento Operacional"></span></label>
+                    <label class="dc-sm-form-field"><span class="dc-sm-form-field__label">Arquivo</span><span class="dc-sm-form-field__control"><input type="file" data-sm-attachment-file></span></label>
+                    <p class="dc-sm-form-field__error is-hidden" data-sm-attachment-error></p>
+                  </div>
+                  <div class="dc-sm-editor__attachment-actions">
+                    <button type="button" class="dc-sm-documents__button dc-sm-documents__button--primary" data-sm-attachment-submit>Inserir anexo</button>
+                    <button type="button" class="dc-sm-documents__button dc-sm-documents__button--ghost" data-sm-attachment-close>Cancelar</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal Link -->
+              <div class="dc-sm-editor__link-modal is-hidden" data-sm-link-modal>
+                <div class="dc-sm-editor__attachment-dialog" role="dialog" aria-modal="true" aria-labelledby="dc-sm-link-title">
+                  <div class="dc-sm-editor__attachment-header">
+                    <div><span class="dc-sm-documents__panel-kicker">Link</span><h3 id="dc-sm-link-title">Inserir link</h3></div>
+                    <button type="button" class="dc-sm-editor__attachment-close" data-sm-link-close aria-label="Fechar">×</button>
+                  </div>
+                  <div class="dc-sm-editor__attachment-body">
+                    <div class="dc-sm-editor__mode-switch" role="tablist" aria-label="Tipo de link">
+                      <button type="button" class="dc-sm-editor__mode-button is-active" data-sm-link-mode="external" aria-selected="true">Externo</button>
+                      <button type="button" class="dc-sm-editor__mode-button" data-sm-link-mode="internal" aria-selected="false">Interno</button>
+                    </div>
+                    <label class="dc-sm-form-field"><span class="dc-sm-form-field__label">Texto do link</span><span class="dc-sm-form-field__control"><input type="text" data-sm-link-label placeholder="Ex.: Clique aqui"></span></label>
+                    <div data-sm-link-panel="external"><label class="dc-sm-form-field"><span class="dc-sm-form-field__label">URL externa</span><span class="dc-sm-form-field__control"><input type="url" data-sm-link-external-url placeholder="https://exemplo.com"></span></label></div>
+                    <div class="is-hidden" data-sm-link-panel="internal"><label class="dc-sm-form-field"><span class="dc-sm-form-field__label">Documento interno</span><span class="dc-sm-form-field__control"><select data-sm-link-internal-select><option value="">Selecione</option></select></span></label></div>
+                    <p class="dc-sm-form-field__error is-hidden" data-sm-link-error></p>
+                  </div>
+                  <div class="dc-sm-editor__attachment-actions">
+                    <button type="button" class="dc-sm-documents__button dc-sm-documents__button--primary" data-sm-link-submit>Inserir link</button>
+                    <button type="button" class="dc-sm-documents__button dc-sm-documents__button--ghost" data-sm-link-close>Cancelar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endwith %}
+
+        </div><!-- /editor card -->
+      </div><!-- /coluna direita -->
+
+    </div><!-- /grid layout -->
+  </form>
+</div>
+
+<script>lucide.createIcons();</script>
+{% endblock app_content %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/app/system-manager-documents.js' %}"></script>
+<script>
+/* ── Toggle dos dropdowns de cor ── */
+
+var _activePicker = null;
+
+function dcTogglePicker(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var isOpen = el.style.display !== 'none';
+  // Fecha todos
+  document.querySelectorAll('[id^="picker-"]').forEach(function(p) {
+    p.style.display = 'none';
+  });
+  if (!isOpen) {
+    el.style.display = 'block';
+    _activePicker = id;
+  } else {
+    _activePicker = null;
+  }
+}
+
+// Fecha picker ao clicar fora
+document.addEventListener('click', function(e) {
+  if (!_activePicker) return;
+  if (!e.target.closest('.dc-color-picker-wrap')) {
+    document.querySelectorAll('[id^="picker-"]').forEach(function(p) {
+      p.style.display = 'none';
+    });
+    _activePicker = null;
+  }
+});
+
+/* ── Funções de cores e fontes do editor ── */
+
+function _getVisualEditor() {
+  return document.querySelector('[data-sm-visual-editor]');
+}
+
+function dcEditorForeColor(hex) {
+  var ed = _getVisualEditor();
+  if (ed) ed.focus();
+  var color = hex.startsWith('#') ? hex : '#' + hex;
+  document.execCommand('foreColor', false, color);
+  // Atualiza a barrinha indicadora
+  var bar = document.getElementById('cur-color-bar');
+  if (bar) bar.style.background = color;
+}
+
+function dcEditorHilite(hex) {
+  var ed = _getVisualEditor();
+  if (ed) ed.focus();
+  var color = hex === 'transparent' ? 'transparent' : '#' + hex.replace('#', '');
+  // hiliteColor funciona no Chrome/Edge, backColor no Firefox
+  try { document.execCommand('hiliteColor', false, color); }
+  catch(e) { document.execCommand('backColor', false, color); }
+}
+
+function dcEditorFontSize(px) {
+  if (!px) return;
+  var ed = _getVisualEditor();
+  if (ed) ed.focus();
+  // Usa fontSize="7" como marcador único, depois substitui por span estilizado.
+  // Funciona tanto com texto selecionado quanto sem seleção (próximo texto digitado).
+  document.execCommand('fontSize', false, '7');
+  if (ed) {
+    ed.querySelectorAll('font[size="7"]').forEach(function(f) {
+      var sp = document.createElement('span');
+      sp.style.fontSize = px;
+      sp.innerHTML = f.innerHTML;
+      f.parentNode.replaceChild(sp, f);
+    });
+  }
+}
+
+function dcEditorInlineCode() {
+  var ed = _getVisualEditor();
+  if (ed) ed.focus();
+  var sel = window.getSelection();
+  if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+    var range = sel.getRangeAt(0);
+    var code = document.createElement('code');
+    code.style.cssText = 'background:#f3f4f6;padding:0.1em 0.35em;border-radius:0.25em;font-family:monospace;font-size:0.875em;color:#374151';
+    range.surroundContents(code);
+  } else {
+    document.execCommand('insertHTML', false,
+      '<code style="background:#f3f4f6;padding:0.1em 0.35em;border-radius:0.25em;font-family:monospace;font-size:0.875em;color:#374151">código</code>');
+  }
+}
+
+/* ── Color tag picker (etiquetas de cor) ── */
+(function() {
+  var tagsInput = document.querySelector('[data-tags-input]');
+  if (!tagsInput) return;
+
+  var swatches = Array.prototype.slice.call(document.querySelectorAll('.dc-color-swatch'));
+
+  // Parse current value (comma-separated hex)
+  function getSelected() {
+    return tagsInput.value
+      ? tagsInput.value.split(',').map(function(s) { return s.trim(); }).filter(Boolean)
+      : [];
+  }
+
+  function syncInput(selected) {
+    tagsInput.value = selected.join(',');
+  }
+
+  function renderSwatches(selected) {
+    swatches.forEach(function(btn) {
+      var hex = btn.getAttribute('data-color');
+      var isSelected = selected.indexOf(hex) !== -1;
+      if (isSelected) {
+        btn.style.border = '2px solid #0F0F0F';
+        btn.style.boxShadow = '0 0 0 2px ' + hex + '66, 0 0 0 4px #0F0F0F33';
+        btn.style.transform = 'scale(1.15)';
+      } else {
+        btn.style.border = '2px solid transparent';
+        btn.style.boxShadow = 'none';
+        btn.style.transform = 'scale(1)';
+      }
+    });
+  }
+
+  // Init
+  renderSwatches(getSelected());
+
+  // Click handler
+  swatches.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var hex = btn.getAttribute('data-color');
+      var selected = getSelected();
+      var idx = selected.indexOf(hex);
+      if (idx === -1) {
+        selected.push(hex);
+      } else {
+        selected.splice(idx, 1);
+      }
+      syncInput(selected);
+      renderSwatches(selected);
+    });
+  });
+})();
+</script>
+{% endblock extra_scripts %}

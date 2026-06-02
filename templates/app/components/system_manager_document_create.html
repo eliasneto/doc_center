@@ -1,0 +1,306 @@
+<section class="dc-sm-documents dc-sm-documents--create">
+  {% with gestao_active_sub="documents" %}
+    {% include "app/components/gestao_subnav.html" %}
+  {% endwith %}
+  <header class="dc-sm-documents__hero">
+    <div class="dc-sm-documents__hero-copy">
+      <span class="dc-sm-documents__eyebrow">{{ documents_eyebrow|default:"Gestao" }}</span>
+      <h1>{{ documents_title|default:"Criacao de documento interno" }}</h1>
+      <p>
+        {{ documents_subtitle|default:"Crie o documento e avance quando o rascunho estiver pronto." }}
+      </p>
+    </div>
+
+    <div class="dc-sm-documents__hero-actions">
+      <a
+        href="{{ system_manager_list_url }}{% if system_manager_selected_folder %}?document_type={{ system_manager_selected_folder }}{% endif %}"
+        class="dc-sm-documents__button dc-sm-documents__button--ghost"
+      >
+        Voltar para documentos
+      </a>
+    </div>
+  </header>
+
+  <div class="dc-sm-documents__layout dc-sm-documents__layout--create">
+    <section class="dc-sm-documents__panel dc-sm-documents__panel--main dc-sm-documents__panel--full">
+      <div class="dc-sm-documents__panel-header">
+        <div>
+          <span class="dc-sm-documents__panel-kicker">Novo documento</span>
+          <h2>Edicao</h2>
+        </div>
+      </div>
+
+      <form
+        method="post"
+        action="{{ system_manager_create_url }}"
+        class="dc-sm-form"
+        data-sm-document-form
+        data-create-url="{{ system_manager_create_url }}"
+        data-attachment-upload-url="{{ system_manager_attachment_upload_url }}"
+        data-link-options-url="{{ system_manager_link_options_url }}"
+      >
+        {% csrf_token %}
+        {% for hidden in system_manager_document_create_form.hidden_fields %}
+          {{ hidden }}
+        {% endfor %}
+
+        {% if system_manager_document_create_form.non_field_errors %}
+          <div class="dc-sm-form__alert" role="alert">
+            {% for error in system_manager_document_create_form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="dc-sm-form__grid" data-sm-form-meta>
+          {% with field=system_manager_document_create_form.title %}
+            {% include "app/components/system_manager_document_form_field.html" %}
+          {% endwith %}
+
+          {% with field=system_manager_document_create_form.folder %}
+            {% include "app/components/system_manager_document_form_field.html" %}
+          {% endwith %}
+        </div>
+
+        {% with field=system_manager_document_create_form.content %}
+          <div class="dc-sm-form-field dc-sm-form-field--editor{% if field.errors %} has-error{% endif %}">
+            <div class="dc-sm-editor" data-sm-editor data-placeholder="Monte aqui o primeiro rascunho visual da documentacao.">
+              <div class="dc-sm-editor__control-bar">
+                <div class="dc-sm-editor__mode-switch" role="tablist" aria-label="Modo de edicao">
+                  <button
+                    type="button"
+                    class="dc-sm-editor__mode-button is-active"
+                    data-sm-editor-mode="visual"
+                    role="tab"
+                    aria-selected="true"
+                  >
+                    Visual
+                  </button>
+                  <button
+                    type="button"
+                    class="dc-sm-editor__mode-button"
+                    data-sm-editor-mode="html"
+                    role="tab"
+                    aria-selected="false"
+                  >
+                    HTML avancado
+                  </button>
+                </div>
+
+                <div class="dc-sm-editor__top-actions">
+                  <span class="dc-sm-editor__status-pill" data-sm-editor-status>Editor visual ativo</span>
+                  <button
+                    type="button"
+                    class="dc-sm-documents__button dc-sm-documents__button--ghost dc-sm-documents__button--compact dc-sm-editor__focus-button"
+                    data-sm-focus-toggle
+                    aria-pressed="false"
+                  >
+                    Expandir editor
+                  </button>
+                </div>
+              </div>
+
+              <div class="dc-sm-editor__toolbar" data-sm-editor-toolbar>
+                <div class="dc-sm-editor__toolbar-row">
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--text" data-sm-editor-block="P">Texto</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--text" data-sm-editor-block="H2">H2</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--text" data-sm-editor-block="H3">H3</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="bold"><strong>B</strong></button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="italic"><em>I</em></button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="underline"><u>U</u></button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="insertUnorderedList">Lista</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--format" data-sm-editor-command="insertOrderedList">Numerada</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--align" data-sm-editor-command="justifyLeft">Esquerda</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--align" data-sm-editor-command="justifyCenter">Centro</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--align" data-sm-editor-command="justifyRight">Direita</button>
+                </div>
+
+                <div class="dc-sm-editor__toolbar-row">
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--success" data-sm-editor-callout="success">Sucesso</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--warning" data-sm-editor-callout="warning">Aviso</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--danger" data-sm-editor-callout="danger">Atencao</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-insert="table">Tabela</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-table-action="add-row">+ Linha</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-table-action="add-column">+ Coluna</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-table-action="remove-row">- Linha</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--table" data-sm-editor-table-action="remove-column">- Coluna</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--asset" data-sm-editor-insert="link">Link</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--asset" data-sm-editor-insert="image">Imagem</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--asset" data-sm-editor-insert="attachment">Anexo</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--history" data-sm-editor-command="undo">Desfazer</button>
+                  <button type="button" class="dc-sm-editor__tool dc-sm-editor__tool--history" data-sm-editor-command="redo">Refazer</button>
+                </div>
+              </div>
+
+              <div class="dc-sm-editor__canvas">
+                <div class="dc-sm-editor__visual-panel" data-sm-editor-visual-panel>
+                  <div
+                    class="dc-sm-editor__surface"
+                    contenteditable="true"
+                    data-sm-visual-editor
+                    aria-label="Editor visual do documento"
+                  ></div>
+                </div>
+
+                <div class="dc-sm-editor__html-panel is-hidden" data-sm-editor-html-panel>
+                  <label for="sm-editor-html-panel" class="dc-sm-form-field__label">HTML</label>
+                  <textarea
+                    id="sm-editor-html-panel"
+                    class="dc-sm-editor__html-input"
+                    data-sm-html-editor
+                    spellcheck="false"
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="dc-sm-editor__storage">
+                {{ field }}
+              </div>
+            </div>
+
+            <div class="dc-sm-editor__attachment-modal is-hidden" data-sm-attachment-modal>
+              <div class="dc-sm-editor__attachment-dialog" role="dialog" aria-modal="true" aria-labelledby="dc-sm-attachment-title">
+                <div class="dc-sm-editor__attachment-header">
+                  <div>
+                    <span class="dc-sm-documents__panel-kicker">Anexo</span>
+                    <h3 id="dc-sm-attachment-title">Anexar documento</h3>
+                  </div>
+                  <button type="button" class="dc-sm-editor__attachment-close" data-sm-attachment-close aria-label="Fechar">×</button>
+                </div>
+
+                <div class="dc-sm-editor__attachment-body">
+                  <label class="dc-sm-form-field">
+                    <span class="dc-sm-form-field__label">Nome do anexo</span>
+                    <span class="dc-sm-form-field__control">
+                      <input type="text" data-sm-attachment-label placeholder="Ex.: Procedimento Operacional">
+                    </span>
+                  </label>
+
+                  <label class="dc-sm-form-field">
+                    <span class="dc-sm-form-field__label">Arquivo</span>
+                    <span class="dc-sm-form-field__control">
+                      <input type="file" data-sm-attachment-file>
+                    </span>
+                  </label>
+
+                  <p class="dc-sm-form-field__help">
+                    O arquivo sera enviado para a area interna do sistema e inserido no documento como anexo clicavel.
+                  </p>
+                  <p class="dc-sm-form-field__error is-hidden" data-sm-attachment-error></p>
+                </div>
+
+                <div class="dc-sm-editor__attachment-actions">
+                  <button type="button" class="dc-sm-documents__button dc-sm-documents__button--primary" data-sm-attachment-submit>
+                    Inserir anexo
+                  </button>
+                  <button type="button" class="dc-sm-documents__button dc-sm-documents__button--ghost" data-sm-attachment-close>
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dc-sm-editor__link-modal is-hidden" data-sm-link-modal>
+              <div class="dc-sm-editor__attachment-dialog" role="dialog" aria-modal="true" aria-labelledby="dc-sm-link-title">
+                <div class="dc-sm-editor__attachment-header">
+                  <div>
+                    <span class="dc-sm-documents__panel-kicker">Link</span>
+                    <h3 id="dc-sm-link-title">Inserir link</h3>
+                  </div>
+                  <button type="button" class="dc-sm-editor__attachment-close" data-sm-link-close aria-label="Fechar">×</button>
+                </div>
+
+                <div class="dc-sm-editor__attachment-body">
+                  <div class="dc-sm-editor__mode-switch" role="tablist" aria-label="Tipo de link">
+                    <button
+                      type="button"
+                      class="dc-sm-editor__mode-button is-active"
+                      data-sm-link-mode="external"
+                      aria-selected="true"
+                    >
+                      Externo
+                    </button>
+                    <button
+                      type="button"
+                      class="dc-sm-editor__mode-button"
+                      data-sm-link-mode="internal"
+                      aria-selected="false"
+                    >
+                      Interno
+                    </button>
+                  </div>
+
+                  <label class="dc-sm-form-field">
+                    <span class="dc-sm-form-field__label">Texto do link</span>
+                    <span class="dc-sm-form-field__control">
+                      <input type="text" data-sm-link-label placeholder="Ex.: Clique aqui">
+                    </span>
+                  </label>
+
+                  <div data-sm-link-panel="external">
+                    <label class="dc-sm-form-field">
+                      <span class="dc-sm-form-field__label">URL externa</span>
+                      <span class="dc-sm-form-field__control">
+                        <input type="url" data-sm-link-external-url placeholder="https://exemplo.com/documento">
+                      </span>
+                    </label>
+                  </div>
+
+                  <div class="is-hidden" data-sm-link-panel="internal">
+                    <label class="dc-sm-form-field">
+                      <span class="dc-sm-form-field__label">Documento interno</span>
+                      <span class="dc-sm-form-field__control">
+                        <select data-sm-link-internal-select>
+                          <option value="">Selecione um documento</option>
+                        </select>
+                      </span>
+                    </label>
+                  </div>
+
+                  <p class="dc-sm-form-field__help">
+                    Se voce tiver um texto selecionado no editor, ele vira o link. Se nao tiver, o sistema insere o texto informado acima.
+                  </p>
+                  <p class="dc-sm-form-field__error is-hidden" data-sm-link-error></p>
+                </div>
+
+                <div class="dc-sm-editor__attachment-actions">
+                  <button type="button" class="dc-sm-documents__button dc-sm-documents__button--primary" data-sm-link-submit>
+                    Inserir link
+                  </button>
+                  <button type="button" class="dc-sm-documents__button dc-sm-documents__button--ghost" data-sm-link-close>
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {% if field.help_text %}
+              <p class="dc-sm-form-field__help">{{ field.help_text }}</p>
+            {% endif %}
+            {% for error in field.errors %}
+              <p class="dc-sm-form-field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endwith %}
+
+        <div class="dc-sm-form__footnote dc-sm-form__footnote--editor">
+          <p>
+            O documento sera salvo como <strong>Rascunho</strong>.
+          </p>
+        </div>
+
+        <div class="dc-sm-form__actions">
+          <button type="submit" class="dc-sm-documents__button dc-sm-documents__button--primary">
+            {{ system_manager_document_create_submit_label|default:"Criar documento" }}
+          </button>
+          <a
+            href="{{ system_manager_list_url }}{% if system_manager_selected_folder %}?document_type={{ system_manager_selected_folder }}{% endif %}"
+            class="dc-sm-documents__button dc-sm-documents__button--ghost"
+          >
+            Cancelar
+          </a>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,73 @@
+{% extends "app/layouts/authenticated_base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/app/documents-tree.css' %}?v=20260531b">
+{% endblock %}
+
+{% block app_content %}
+<section class="dc-documents-screen">
+
+  <header class="dc-documents-screen__hero">
+    <div class="dc-documents-screen__hero-copy">
+      <span class="dc-documents-screen__eyebrow">Modulo Formulario</span>
+      <h1>Formularios</h1>
+      <p>Selecione um formulario para visualizar ou responder.</p>
+    </div>
+    <div class="dc-documents-screen__hero-badges">
+      <span>Arvore publicada</span>
+      <span>Consulta interna</span>
+    </div>
+  </header>
+
+  <div class="dc-documents-screen__layout dc-documents-screen__layout--full">
+    <section class="dc-documents-panel dc-documents-panel--tree">
+      <div class="dc-documents-panel__header">
+        <div>
+          <span class="dc-documents-panel__kicker">Navegacao</span>
+          <h2>Formularios publicados</h2>
+        </div>
+        <span class="dc-documents-panel__summary">Setores e formularios disponíveis</span>
+      </div>
+
+      <div class="dc-documents-tree" data-module="dc-doc-tree" data-tree-mode="navigate">
+        {% if form_tree %}
+          <ul class="dc-doc-tree__root">
+            {% for node in form_tree %}
+              {% include "app/components/document_tree_node.html" with node=node selected_tree_key=selected_tree_key only %}
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="dc-sm-documents__empty-state" style="margin:2rem 1rem">
+            <span class="dc-sm-documents__empty-icon">FOR</span>
+            <h3>Nenhum formulario disponivel</h3>
+            <p>Nenhum formulario publicado esta disponivel para o seu perfil no momento.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+</section>
+{% endblock app_content %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/app/documents-tree.js' %}"></script>
+<script>
+// Navegação direta ao clicar em um formulário
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-tree-select]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var node = btn.closest('[data-tree-node]');
+      if (!node) return;
+      var kind = node.getAttribute('data-node-kind');
+      if (kind === 'formulario') {
+        var key = node.getAttribute('data-node-key');
+        var slug = key.replace('form-', '');
+        window.location.href = '/app/formularios/' + slug + '/';
+      }
+    });
+  });
+});
+</script>
+{% endblock extra_scripts %}

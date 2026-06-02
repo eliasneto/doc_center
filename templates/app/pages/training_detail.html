@@ -1,0 +1,37 @@
+{% extends "app/layouts/authenticated_base.html" %}
+{% block app_content %}
+<section class="dc-training-detail">
+  <header class="dc-training-detail__header">
+    <a href="{{ training_home_url }}" class="dc-admin-section__back">← Treinamentos</a>
+    <h1>{{ training_obj.title }}</h1>
+    {% if training_obj.description %}<p>{{ training_obj.description }}</p>{% endif %}
+    <div class="dc-training-detail__meta">
+      {% if training_obj.module_count %}<span>{{ training_obj.module_count }} modulo{{ training_obj.module_count|pluralize:"s" }}</span>{% endif %}
+      {% if training_obj.estimated_duration_minutes %}<span>{{ training_obj.estimated_duration_minutes }} min estimados</span>{% endif %}
+    </div>
+    <div class="dc-training-detail__progress-wrap">
+      <div class="dc-training-card__progress">
+        <div class="dc-training-card__progress-bar" style="width: {{ progress_percent }}%"></div>
+      </div>
+      <span>{{ progress_percent }}% concluido</span>
+      {% if is_complete %}<span class="dc-forms-grid__card-answered">Treinamento concluido ✓</span>{% endif %}
+    </div>
+  </header>
+
+  <div class="dc-training-detail__modules">
+    <h2>Modulos</h2>
+    <ol class="dc-training-modules-list">
+      {% for module in modules %}
+        <li class="dc-training-modules-list__item{% if module.is_complete %} is-complete{% endif %}">
+          <a href="{{ module.module_url }}" class="dc-training-modules-list__link">
+            <span class="dc-training-modules-list__check">{% if module.is_complete %}✓{% else %}○{% endif %}</span>
+            <span class="dc-training-modules-list__title">{{ module.title }}</span>
+          </a>
+        </li>
+      {% empty %}
+        <li>Nenhum modulo disponivel.</li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endblock app_content %}

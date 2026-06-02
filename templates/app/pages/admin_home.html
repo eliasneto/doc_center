@@ -1,0 +1,91 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block app_content %}
+<div class="max-w-4xl mx-auto px-6 py-8">
+
+  <!-- Header -->
+  <div class="mb-8">
+    <p class="text-[10px] font-black uppercase tracking-[0.15em] text-ageis-yellow mb-1">Sistema</p>
+    <h1 class="text-2xl font-black text-gray-900 tracking-tight">Administrador</h1>
+    <p class="text-sm text-gray-500 mt-1">Gerencie usuarios, grupos, setores e configuracoes do sistema.</p>
+  </div>
+
+  <!-- Grid de cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <a href="{% url 'admin-users' %}"
+       class="group flex items-start gap-4 p-5 bg-white rounded-[1.25rem] border border-gray-100 shadow-sm hover:border-ageis-yellow/50 hover:shadow-md transition-all"
+       style="text-decoration:none">
+      <div class="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0 group-hover:bg-ageis-yellow/10 transition-colors">
+        <i data-lucide="users" class="w-5 h-5 text-blue-500 group-hover:text-ageis-yellow transition-colors"></i>
+      </div>
+      <div>
+        <p class="text-sm font-black text-gray-900 mb-0.5">Usuarios</p>
+        <p class="text-xs text-gray-500 leading-relaxed">Cadastrar, editar, ativar e inativar usuarios do sistema.</p>
+      </div>
+    </a>
+
+    <a href="{% url 'admin-sectors' %}"
+       class="group flex items-start gap-4 p-5 bg-white rounded-[1.25rem] border border-gray-100 shadow-sm hover:border-ageis-yellow/50 hover:shadow-md transition-all"
+       style="text-decoration:none">
+      <div class="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0 group-hover:bg-ageis-yellow/10 transition-colors">
+        <i data-lucide="building-2" class="w-5 h-5 text-orange-500 group-hover:text-ageis-yellow transition-colors"></i>
+      </div>
+      <div>
+        <p class="text-sm font-black text-gray-900 mb-0.5">Setores</p>
+        <p class="text-xs text-gray-500 leading-relaxed">Definir areas da empresa e quem pode criar documentos em cada setor.</p>
+      </div>
+    </a>
+
+    <a href="{% url 'admin-groups' %}"
+       class="group flex items-start gap-4 p-5 bg-white rounded-[1.25rem] border border-gray-100 shadow-sm hover:border-ageis-yellow/50 hover:shadow-md transition-all"
+       style="text-decoration:none">
+      <div class="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0 group-hover:bg-ageis-yellow/10 transition-colors">
+        <i data-lucide="shield" class="w-5 h-5 text-purple-500 group-hover:text-ageis-yellow transition-colors"></i>
+      </div>
+      <div>
+        <p class="text-sm font-black text-gray-900 mb-0.5">Grupos de acesso</p>
+        <p class="text-xs text-gray-500 leading-relaxed">Controlar quem pode visualizar documentos, formularios e treinamentos.</p>
+      </div>
+    </a>
+
+    <a href="{% url 'admin-usage-report' %}"
+       class="group flex items-start gap-4 p-5 bg-white rounded-[1.25rem] border border-gray-100 shadow-sm hover:border-ageis-yellow/50 hover:shadow-md transition-all"
+       style="text-decoration:none">
+      <div class="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0 group-hover:bg-ageis-yellow/10 transition-colors">
+        <i data-lucide="bar-chart-2" class="w-5 h-5 text-green-500 group-hover:text-ageis-yellow transition-colors"></i>
+      </div>
+      <div>
+        <p class="text-sm font-black text-gray-900 mb-0.5">Relatorio de uso</p>
+        <p class="text-xs text-gray-500 leading-relaxed">Tempo de visualizacao por usuario, grupo e tipo de conteudo.</p>
+      </div>
+    </a>
+
+    <a href="{% url 'admin-folders' %}"
+       class="group flex items-start gap-4 p-5 bg-white rounded-[1.25rem] border border-gray-100 shadow-sm hover:border-ageis-yellow/50 hover:shadow-md transition-all"
+       style="text-decoration:none">
+      <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0 group-hover:bg-ageis-yellow/10 transition-colors">
+        <i data-lucide="folder-tree" class="w-5 h-5 text-amber-500 group-hover:text-ageis-yellow transition-colors"></i>
+      </div>
+      <div>
+        <p class="text-sm font-black text-gray-900 mb-0.5">Pastas de documentos</p>
+        <p class="text-xs text-gray-500 leading-relaxed">Organizar a arvore de pastas para classificar documentos.</p>
+      </div>
+    </a>
+
+    <a href="/admin/"
+       class="group flex items-start gap-4 p-5 bg-white rounded-[1.25rem] border border-gray-100 shadow-sm hover:border-ageis-yellow/50 hover:shadow-md transition-all"
+       style="text-decoration:none">
+      <div class="w-11 h-11 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0 group-hover:bg-ageis-yellow/10 transition-colors">
+        <i data-lucide="settings" class="w-5 h-5 text-gray-500 group-hover:text-ageis-yellow transition-colors"></i>
+      </div>
+      <div>
+        <p class="text-sm font-black text-gray-900 mb-0.5">Configuracoes avancadas</p>
+        <p class="text-xs text-gray-500 leading-relaxed">Painel tecnico do Django Admin para operacoes avancadas.</p>
+      </div>
+    </a>
+
+  </div>
+</div>
+<script>lucide.createIcons();</script>
+{% endblock app_content %}

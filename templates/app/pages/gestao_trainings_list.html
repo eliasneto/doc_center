@@ -1,0 +1,112 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block app_content %}
+{% with gestao_active_sub="training" %}{% include "app/components/gestao_subnav.html" %}{% endwith %}
+
+<div class="max-w-5xl mx-auto px-6 py-8">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-4 mb-8">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-[0.15em] text-ageis-yellow mb-1">Gestao / Treinamento</p>
+      <h1 class="text-2xl font-black text-gray-900 tracking-tight">Treinamentos internos</h1>
+      <p class="text-sm text-gray-500 mt-1">Crie, edite e publique treinamentos com modulos de texto, video e PDF.</p>
+    </div>
+    <a href="{{ gestao_training_create_url }}"
+       class="flex items-center gap-2 px-5 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-opacity flex-shrink-0 mt-1"
+       style="text-decoration:none">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      Criar treinamento
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="flex items-center gap-3 bg-green-50 border border-green-100 rounded-2xl px-4 py-3 mb-4 text-sm font-semibold text-green-700">
+        <i data-lucide="check-circle" class="w-4 h-4 flex-shrink-0"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if trainings %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm overflow-hidden">
+      <div class="grid px-5 py-3 bg-gray-50 border-b border-gray-100 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400"
+           style="grid-template-columns: 1fr 100px 70px 70px 70px 100px 130px">
+        <span>Treinamento</span>
+        <span>Pasta</span>
+        <span>Modulos</span>
+        <span>Inscritos</span>
+        <span>Concluiu</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+
+      {% for t in trainings %}
+        <div class="grid items-center px-5 py-4 border-b border-gray-50 hover:bg-gray-50/60 transition-colors last:border-b-0"
+             style="grid-template-columns: 1fr 100px 70px 70px 70px 100px 130px">
+          <div>
+            <p class="text-sm font-bold text-gray-900">{{ t.title }}</p>
+            {% if t.estimated_duration_minutes %}
+              <span class="text-[10px] text-gray-400">{{ t.estimated_duration_minutes }} min estimados</span>
+            {% endif %}
+          </div>
+          <div><span class="text-xs text-gray-500">{{ t.folder_path|default:"—" }}</span></div>
+          <div><span class="text-sm font-semibold text-gray-700">{{ t.module_count }}</span></div>
+          <div><span class="text-sm font-semibold text-gray-700">{{ t.enrollment_count }}</span></div>
+          <div><span class="text-sm font-semibold text-gray-700">{{ t.completion_count }}</span></div>
+          <div>
+            {% if t.status == "publicado" %}
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-green-700 bg-green-50 border border-green-100 rounded-full px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Publicado
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-gray-500 bg-gray-100 border border-gray-200 rounded-full px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>Rascunho
+              </span>
+            {% endif %}
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            {% if t.status == "rascunho" %}
+              <a href="{% url 'gestao-training-edit' t.id %}"
+                 class="text-xs font-bold text-gray-500 hover:text-gray-800 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+                 style="text-decoration:none">Editar</a>
+            {% endif %}
+            <form method="post" action="{% url 'gestao-training-publish' t.id %}" style="display:inline">
+              {% csrf_token %}
+              <button type="submit"
+                class="text-xs font-bold px-3 py-1.5 rounded-lg transition-colors {% if t.status == 'publicado' %}text-red-500 hover:bg-red-50{% else %}text-ageis-yellow bg-ageis-yellow/10 hover:bg-ageis-yellow/20{% endif %}">
+                {% if t.status == "publicado" %}Despublicar{% else %}Publicar{% endif %}
+              </button>
+            </form>
+            {% if t.enrollment_count > 0 %}
+              <a href="{% url 'gestao-training-progress' t.id %}"
+                 class="text-xs font-bold text-blue-500 hover:text-blue-700 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors"
+                 style="text-decoration:none">Progresso</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm py-16 px-6 text-center">
+      <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="graduation-cap" class="w-7 h-7 text-gray-400"></i>
+      </div>
+      <h3 class="text-base font-black text-gray-900 mb-1">Nenhum treinamento cadastrado</h3>
+      <p class="text-sm text-gray-500 mb-6 max-w-xs mx-auto">
+        Crie o primeiro treinamento para comecar a capacitar os usuarios do sistema.
+      </p>
+      <a href="{{ gestao_training_create_url }}"
+         class="inline-flex items-center gap-2 px-5 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-opacity"
+         style="text-decoration:none">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        Criar primeiro treinamento
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+<script>lucide.createIcons();</script>
+{% endblock app_content %}

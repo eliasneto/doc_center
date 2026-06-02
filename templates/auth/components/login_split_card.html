@@ -1,0 +1,173 @@
+{% load static %}
+
+<!-- Card principal — max-w-[807px], rounded-[3rem] -->
+<div class="w-full max-w-[807px] mx-auto flex flex-col md:flex-row bg-white rounded-[3rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-white/10 min-h-[640px]">
+
+  <!-- ===================================================
+       PAINEL ESQUERDO — Branding
+       =================================================== -->
+  <div class="w-full md:w-1/2 bg-ageis-black px-12 py-16 flex flex-col justify-between text-white relative overflow-hidden">
+
+    <!-- Blob decorativo -->
+    <div class="absolute -top-24 -left-24 w-64 h-64 bg-ageis-yellow/10 blur-[100px] rounded-full pointer-events-none"></div>
+
+    <div class="relative z-10">
+
+      <!-- Barra de logos -->
+      <div class="inline-flex items-center gap-4 bg-white/5 backdrop-blur-md px-10 py-6 rounded-3xl border border-white/10 mb-12 shadow-2xl">
+
+        <!-- Logo howBE -->
+        <span class="text-white font-black text-sm leading-none tracking-tight">
+          how<span class="text-ageis-yellow text-xs" style="vertical-align:super">BE</span>
+        </span>
+
+        <div class="w-px h-5 bg-white/20"></div>
+
+        <!-- Logo speed -->
+        <span class="flex items-center gap-1.5 text-white font-bold text-sm leading-none">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="#FFC107"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          speed
+        </span>
+
+        <div class="w-px h-5 bg-white/20"></div>
+
+        <!-- Badge DC -->
+        <span class="bg-red-600 text-white font-black text-[9px] px-1.5 py-0.5 rounded-md tracking-wide leading-tight">
+          DC
+        </span>
+
+      </div>
+
+      <!-- Título -->
+      <div class="space-y-4">
+
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-1 bg-ageis-yellow rounded-full flex-shrink-0"></div>
+          <span class="text-ageis-yellow font-black tracking-[0.3em] text-xs uppercase italic">
+            {{ login_eyebrow|default:"Sistema integrado" }}
+          </span>
+        </div>
+
+        <h1 class="text-5xl font-black italic uppercase leading-[0.9] tracking-tighter">
+          <span class="text-white/50 text-3xl not-italic font-bold block mb-1">
+            {{ login_title_top|default:"Gestao de" }}
+          </span>
+          {{ login_title_emphasis|default:"Documentos" }}
+        </h1>
+
+        <p class="text-gray-400 text-sm max-w-[280px] leading-relaxed pt-4">
+          {{ login_description|default:"Acesse de forma centralizada a area segura do DocControl e mantenha sua operacao organizada." }}
+        </p>
+
+      </div>
+    </div>
+
+    <!-- Indicador online (ping animado) -->
+    <div class="relative z-10 mt-12">
+      <div class="flex items-center gap-2">
+        <span class="flex h-2 w-2 relative flex-shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-ageis-yellow opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-ageis-yellow"></span>
+        </span>
+        <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+          {{ login_status|default:"Servidor online e protegido" }}
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================================================
+       PAINEL DIREITO — Formulário
+       =================================================== -->
+  <div class="w-full md:w-1/2 px-12 py-16 bg-white flex flex-col justify-center">
+
+    <!-- Cabeçalho -->
+    <div class="mb-10">
+      <h2 class="text-3xl font-black text-gray-900 tracking-tight">
+        {{ login_heading|default:"Login" }}
+      </h2>
+      <p class="text-sm text-gray-400 mt-1">
+        {{ login_subheading|default:"Informe suas credenciais para acessar o sistema." }}
+      </p>
+    </div>
+
+    <!-- Erro de autenticação -->
+    {% if form.non_field_errors %}
+    <div class="p-4 mb-8 text-xs font-bold text-red-700 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-3 animate-shake" role="alert">
+      <i data-lucide="alert-circle" class="w-5 h-5 flex-shrink-0"></i>
+      <span>{{ form.non_field_errors|join:" " }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Formulário -->
+    <form method="post" class="space-y-6" novalidate>
+      {% csrf_token %}
+
+      <!-- Campo: Usuário -->
+      <div class="space-y-2">
+        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">
+          {{ login_username_label|default:"Usuario da rede" }}
+        </label>
+        <div class="relative group">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-300 group-focus-within:text-ageis-yellow transition-colors pointer-events-none">
+            <i data-lucide="user" class="w-5 h-5"></i>
+          </span>
+          {% if form.username %}
+            {{ form.username }}
+          {% else %}
+            <input type="text" name="username" autocomplete="username"
+              placeholder="{{ login_username_placeholder|default:'Nome do usuario' }}"
+              class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-4 focus:ring-ageis-yellow/10 focus:border-ageis-yellow transition-all placeholder:text-gray-300 text-sm font-medium text-gray-800">
+          {% endif %}
+        </div>
+        {% if form.username.errors %}
+          <p class="text-[11px] font-semibold text-red-600 ml-1">{{ form.username.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Campo: Senha -->
+      <div class="space-y-2">
+        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">
+          {{ login_password_label|default:"Senha de acesso" }}
+        </label>
+        <div class="relative group">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-300 group-focus-within:text-ageis-yellow transition-colors pointer-events-none">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </span>
+          {% if form.password %}
+            {{ form.password }}
+          {% else %}
+            <input type="password" name="password" autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-4 focus:ring-ageis-yellow/10 focus:border-ageis-yellow transition-all placeholder:text-gray-300 text-sm font-medium text-gray-800">
+          {% endif %}
+        </div>
+        {% if form.password.errors %}
+          <p class="text-[11px] font-semibold text-red-600 ml-1">{{ form.password.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Botão submit -->
+      <button type="submit"
+        class="w-full bg-ageis-yellow text-black font-black py-5 rounded-2xl shadow-[0_10px_30px_rgba(255,193,7,0.3)] hover:scale-[1.02] active:scale-[0.98] transition-all flex justify-center items-center gap-3 group mt-2">
+        <span class="uppercase tracking-widest text-xs">
+          {{ login_submit_label|default:"Entrar no sistema" }}
+        </span>
+        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+      </button>
+
+    </form>
+
+    <!-- Rodapé versão -->
+    <div class="mt-12 flex items-center justify-center gap-4">
+      <div class="h-px w-8 bg-gray-100"></div>
+      <p class="text-[9px] text-gray-300 font-bold uppercase tracking-[0.3em]">
+        {{ login_footer|default:"DocControl V1.0" }}
+      </p>
+      <div class="h-px w-8 bg-gray-100"></div>
+    </div>
+
+  </div>
+
+</div>

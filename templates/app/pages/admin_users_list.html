@@ -1,0 +1,131 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block app_content %}
+<div class="max-w-5xl mx-auto px-6 py-8">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-4 mb-8">
+    <div>
+      <a href="{{ admin_home_url }}"
+         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 mb-2 transition-colors"
+         style="text-decoration:none">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        Administrador
+      </a>
+      <h1 class="text-2xl font-black text-gray-900 tracking-tight">Usuarios do sistema</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        Gerencie os usuarios, seus perfis, setores e grupos de acesso.
+      </p>
+    </div>
+    <a href="{{ admin_user_create_url }}"
+       class="flex items-center gap-2 px-5 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-opacity flex-shrink-0 mt-1"
+       style="text-decoration:none">
+      <i data-lucide="user-plus" class="w-4 h-4"></i>
+      Criar usuario
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="flex items-center gap-3 bg-green-50 border border-green-100 rounded-2xl px-4 py-3 mb-4 text-sm font-semibold text-green-700">
+        <i data-lucide="check-circle" class="w-4 h-4 flex-shrink-0"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if users %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm overflow-hidden">
+
+      <!-- Cabeçalho -->
+      <div class="grid px-5 py-3 bg-gray-50 border-b border-gray-100 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400"
+           style="grid-template-columns: 2fr 1.4fr 1.8fr 1fr 1fr 90px">
+        <span>Usuario</span>
+        <span>Login</span>
+        <span>E-mail</span>
+        <span>Perfil</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+
+      {% for user in users %}
+        <div class="grid items-center px-5 py-4 border-b border-gray-50 hover:bg-gray-50/60 transition-colors last:border-b-0"
+             style="grid-template-columns: 2fr 1.4fr 1.8fr 1fr 1fr 90px">
+
+          <!-- Nome + avatar -->
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-ageis-yellow to-orange-400 flex items-center justify-content-center items-center justify-center text-black font-black text-xs flex-shrink-0">
+              {{ user.display_name|slice:":1"|upper }}
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-gray-900 truncate">{{ user.display_name }}</p>
+              {% if user.groups and user.groups != "Sem grupo" %}
+                <p class="text-[10px] text-gray-400 truncate">{{ user.groups }}</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Username -->
+          <div>
+            <span class="text-xs text-gray-600 font-mono">{{ user.username }}</span>
+          </div>
+
+          <!-- E-mail -->
+          <div>
+            <span class="text-xs text-gray-500 truncate block">{{ user.email }}</span>
+          </div>
+
+          <!-- Perfil -->
+          <div>
+            <span class="text-xs font-semibold text-gray-700">{{ user.role_label }}</span>
+          </div>
+
+          <!-- Status -->
+          <div>
+            {% if user.is_active %}
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-green-700 bg-green-50 border border-green-100 rounded-full px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Ativo
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-gray-500 bg-gray-100 border border-gray-200 rounded-full px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>Inativo
+              </span>
+            {% endif %}
+          </div>
+
+          <!-- Ações -->
+          <div class="flex justify-end">
+            <a href="{{ user.edit_url }}"
+               class="flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-ageis-yellow hover:bg-ageis-yellow/10 px-3 py-1.5 rounded-lg transition-colors"
+               style="text-decoration:none">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              Editar
+            </a>
+          </div>
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+  {% else %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm py-16 px-6 text-center">
+      <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="users" class="w-7 h-7 text-gray-400"></i>
+      </div>
+      <h3 class="text-base font-black text-gray-900 mb-1">Nenhum usuario cadastrado</h3>
+      <p class="text-sm text-gray-500 mb-6 max-w-xs mx-auto">
+        Crie o primeiro usuario para liberar o acesso ao sistema.
+      </p>
+      <a href="{{ admin_user_create_url }}"
+         class="inline-flex items-center gap-2 px-5 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-opacity"
+         style="text-decoration:none">
+        <i data-lucide="user-plus" class="w-4 h-4"></i>
+        Criar usuario
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+<script>lucide.createIcons();</script>
+{% endblock app_content %}

@@ -1,0 +1,63 @@
+{% if system_manager_document_tree %}
+  <div class="dc-sm-documents__summary-tree">
+    <p class="dc-sm-documents__summary-copy">
+      Esta coluna mostra como os documentos do recorte atual se distribuem por tipo principal, subcategoria e item final.
+    </p>
+
+    <ul class="dc-sm-documents__summary-list">
+      {% for type_node in system_manager_document_tree %}
+        <li class="dc-sm-documents__summary-item">
+          <div class="dc-sm-documents__summary-card">
+            <span class="dc-sm-documents__summary-kind">{{ type_node.kind }}</span>
+            <strong>{{ type_node.title }}</strong>
+            <span class="dc-sm-documents__summary-meta">{{ type_node.meta }}</span>
+          </div>
+
+          {% if type_node.children %}
+            <ul class="dc-sm-documents__summary-branch">
+              {% for child in type_node.children %}
+                <li class="dc-sm-documents__summary-item">
+                  {% if child.kind == "subcategoria" %}
+                    <div class="dc-sm-documents__summary-card is-subcategory">
+                      <span class="dc-sm-documents__summary-kind">{{ child.kind }}</span>
+                      <strong>{{ child.title }}</strong>
+                      <span class="dc-sm-documents__summary-meta">{{ child.meta }}</span>
+                    </div>
+
+                    {% if child.children %}
+                      <ul class="dc-sm-documents__summary-leaf-list">
+                        {% for document_node in child.children %}
+                          <li class="dc-sm-documents__summary-leaf">
+                            <span class="dc-sm-documents__summary-dot"></span>
+                            <div>
+                              <strong>{{ document_node.title }}</strong>
+                              <span>{{ document_node.status }} · {{ document_node.meta }}</span>
+                            </div>
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  {% else %}
+                    <div class="dc-sm-documents__summary-card is-document">
+                      <span class="dc-sm-documents__summary-kind">{{ child.kind }}</span>
+                      <strong>{{ child.title }}</strong>
+                      <span class="dc-sm-documents__summary-meta">{{ child.status }} · {{ child.meta }}</span>
+                    </div>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  <div class="dc-sm-documents__aside-empty">
+    <span class="dc-sm-documents__aside-empty-icon">MAP</span>
+    <h3>Sem mapa para exibir</h3>
+    <p>
+      Quando houver documentos no filtro atual, esta coluna organiza os tipos principais, as subcategorias e os itens finais.
+    </p>
+  </div>
+{% endif %}

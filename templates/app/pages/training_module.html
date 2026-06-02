@@ -1,0 +1,84 @@
+{% extends "app/layouts/authenticated_base.html" %}
+{% load static %}
+{% block app_content %}
+<section class="dc-training-module">
+  <header class="dc-training-module__header">
+    <a href="{{ training_detail_url }}" class="dc-admin-section__back">← {{ training_obj.title }}</a>
+    <h1>{{ module.title }}</h1>
+    <div class="dc-training-module__progress">
+      <div class="dc-training-card__progress"><div class="dc-training-card__progress-bar" style="width: {{ progress_percent }}%"></div></div>
+      <span>{{ progress_percent }}% do treinamento concluido</span>
+    </div>
+  </header>
+
+  <aside class="dc-training-module__sidebar">
+    <h3>Modulos</h3>
+    <ol class="dc-training-modules-list dc-training-modules-list--compact">
+      {% for m in modules %}
+        <li class="dc-training-modules-list__item{% if m.is_complete %} is-complete{% endif %}{% if m.id == module.pk %} is-current{% endif %}">
+          <a href="{{ m.url }}" class="dc-training-modules-list__link">
+            <span class="dc-training-modules-list__check">{% if m.is_complete %}✓{% elif m.id == module.pk %}▶{% else %}○{% endif %}</span>
+            <span class="dc-training-modules-list__title">{{ m.title }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  </aside>
+
+  <div class="dc-training-module__content">
+    {% if module.is_text %}
+      <div class="dc-document-content">{{ module.content|safe }}</div>
+
+    {% elif module.is_video %}
+      <div class="dc-training-module__video">
+        {% with embed=module.video_embed_url %}
+          {% if "youtube.com/embed/" in embed or "vimeo.com/video/" in embed %}
+            <iframe src="{{ embed }}" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" width="100%" height="480"></iframe>
+          {% else %}
+            <p><a href="{{ embed }}" target="_blank" rel="noopener">Abrir video em nova aba</a></p>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+    {% elif module.is_pdf %}
+      <div class="dc-training-module__pdf">
+        <p>
+          <a href="{{ module.content }}" target="_blank" rel="noopener" class="dc-sm-documents__button dc-sm-documents__button--primary">
+            Abrir PDF em nova aba
+          </a>
+        </p>
+        <iframe src="{{ module.content }}" width="100%" height="600" style="border:none;"></iframe>
+      </div>
+    {% endif %}
+
+    <div class="dc-training-module__actions">
+      {% if prev_module_url %}
+        <a href="{{ prev_module_url }}" class="dc-sm-documents__button dc-sm-documents__button--ghost">← Anterior</a>
+      {% endif %}
+
+      {% if not is_complete %}
+        <form method="post" action="{{ mark_complete_url }}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="dc-sm-documents__button dc-sm-documents__button--primary">
+            {% if next_module_url %}Concluir e continuar →{% else %}Concluir treinamento ✓{% endif %}
+          </button>
+        </form>
+      {% else %}
+        <span class="dc-forms-grid__card-answered">Modulo concluido ✓</span>
+        {% if next_module_url %}
+          <a href="{{ next_module_url }}" class="dc-sm-documents__button dc-sm-documents__button--primary">Proximo modulo →</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock app_content %}
+
+{% block extra_scripts %}
+<script
+  src="{% static 'js/shared/session-tracker.js' %}"
+  data-content-type="treinamento"
+  data-content-id="{{ training_obj.pk }}"
+  data-content-title="{{ training_obj.title|escapejs }} — {{ module.title|escapejs }}"
+></script>
+{% endblock extra_scripts %}

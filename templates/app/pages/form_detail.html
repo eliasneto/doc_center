@@ -1,0 +1,126 @@
+{% extends "app/layouts/authenticated_base.html" %}
+{% load static %}
+
+{% block app_content %}
+<section class="dc-form-response">
+  <header class="dc-form-response__header">
+    <a href="{{ forms_home_url }}" class="dc-admin-section__back">← Formularios</a>
+    <h1>{{ form_obj.title }}</h1>
+    {% if form_obj.description %}
+      <p>{{ form_obj.description }}</p>
+    {% endif %}
+  </header>
+
+  {% if response_errors %}
+    <div class="dc-sm-form__alert">
+      {% for error in response_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if already_responded %}
+    <div class="dc-form-response__answered">
+      <span class="dc-form-response__answered-icon">✓</span>
+      <h2>Voce ja respondeu este formulario</h2>
+      <p>Sua resposta foi registrada com sucesso.</p>
+      <a href="{{ forms_home_url }}" class="dc-sm-documents__button dc-sm-documents__button--primary">
+        Voltar para formularios
+      </a>
+    </div>
+  {% elif can_respond %}
+    {% if from_document %}
+      <div class="flex items-center gap-3 bg-amber-50 border border-amber-100 rounded-2xl p-4 mb-6">
+        <i data-lucide="info" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+        <p class="text-sm font-semibold text-amber-700">
+          Ao concluir este formulario, sua leitura do documento vinculado sera confirmada automaticamente.
+        </p>
+      </div>
+    {% endif %}
+
+    <form method="post" action="{{ form_submit_url }}" class="dc-form-response__form">
+      {% csrf_token %}
+      {% if from_document %}
+        <input type="hidden" name="from_document" value="{{ from_document }}">
+      {% endif %}
+      {% for field in fields %}
+        <div class="dc-form-response__field">
+          <label class="dc-form-response__label">
+            {{ field.label }}{% if field.is_required %} *{% endif %}
+          </label>
+
+          {% if field.field_type == "texto" %}
+            <input
+              type="text"
+              name="answer_{{ field.pk }}"
+              class="dc-form-response__input"
+              {% if field.is_required %}required{% endif %}
+            >
+
+          {% elif field.field_type == "numero" %}
+            <input
+              type="number"
+              name="answer_{{ field.pk }}"
+              class="dc-form-response__input"
+              {% if field.is_required %}required{% endif %}
+            >
+
+          {% elif field.field_type == "data" %}
+            <input
+              type="date"
+              name="answer_{{ field.pk }}"
+              class="dc-form-response__input"
+              {% if field.is_required %}required{% endif %}
+            >
+
+          {% elif field.field_type == "selecao_unica" %}
+            <div class="dc-form-response__choices">
+              {% for option in field.options %}
+                <label class="dc-form-response__choice">
+                  <input
+                    type="radio"
+                    name="answer_{{ field.pk }}"
+                    value="{{ option }}"
+                    {% if field.is_required %}required{% endif %}
+                  >
+                  {{ option }}
+                </label>
+              {% endfor %}
+            </div>
+
+          {% elif field.field_type == "multipla_escolha" %}
+            <div class="dc-form-response__choices">
+              {% for option in field.options %}
+                <label class="dc-form-response__choice">
+                  <input
+                    type="checkbox"
+                    name="answer_{{ field.pk }}"
+                    value="{{ option }}"
+                  >
+                  {{ option }}
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="dc-form-response__actions">
+        <button type="submit" class="dc-sm-documents__button dc-sm-documents__button--primary">
+          Enviar resposta
+        </button>
+        <a href="{{ forms_home_url }}" class="dc-sm-documents__button dc-sm-documents__button--ghost">
+          Cancelar
+        </a>
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock app_content %}
+
+{% block extra_scripts %}
+<script
+  src="{% static 'js/shared/session-tracker.js' %}"
+  data-content-type="formulario"
+  data-content-id="{{ form_obj.pk }}"
+  data-content-title="{{ form_obj.title|escapejs }}"
+></script>
+{% endblock extra_scripts %}

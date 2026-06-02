@@ -1,0 +1,7 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block title %}{{ page_title|default:"Painel principal • DocControl" }}{% endblock %}
+
+{% block app_content %}
+  {% include "app/components/dashboard_summary.html" %}
+{% endblock %}

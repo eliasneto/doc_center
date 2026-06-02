@@ -1,0 +1,176 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block app_content %}
+<div class="max-w-4xl mx-auto px-6 py-8">
+
+  <!-- Header -->
+  <div class="mb-8">
+    <a href="{{ admin_home_url }}"
+       class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 mb-2 transition-colors"
+       style="text-decoration:none">
+      <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+      Administrador
+    </a>
+    <h1 class="text-2xl font-black text-gray-900 tracking-tight">Relatorio de uso</h1>
+    <p class="text-sm text-gray-500 mt-1">Tempo de visualizacao por usuario no periodo selecionado.</p>
+  </div>
+
+  <!-- Filtros -->
+  <form method="get" action="{{ report_url }}">
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm p-5 mb-6 flex items-end gap-4 flex-wrap">
+      <div class="space-y-1.5 flex-1 min-w-[160px]">
+        <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400" for="filter-days">
+          Periodo
+        </label>
+        <select id="filter-days" name="days"
+          class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+          style="font-family:inherit"
+          onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">
+          {% for opt in day_options %}
+            <option value="{{ opt.value }}" {% if opt.value == days %}selected{% endif %}>{{ opt.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="space-y-1.5 flex-1 min-w-[200px]">
+        <label class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400" for="filter-group">
+          Grupo de acesso
+        </label>
+        <select id="filter-group" name="group"
+          class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 outline-none"
+          style="font-family:inherit"
+          onfocus="this.style.borderColor='#FFC107'" onblur="this.style.borderColor=''">
+          {% for opt in group_options %}
+            <option value="{{ opt.value }}" {% if opt.value|stringformat:"s" == group_id_filter|default:""|stringformat:"s" %}selected{% endif %}>{{ opt.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2 pb-0.5">
+        <button type="submit"
+          class="flex items-center gap-2 px-5 py-2.5 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-xl hover:opacity-90 transition-opacity">
+          <i data-lucide="filter" class="w-4 h-4"></i>
+          Filtrar
+        </button>
+        <a href="{{ report_url }}"
+           class="px-4 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-800 rounded-xl hover:bg-gray-100 transition-colors"
+           style="text-decoration:none">
+          Limpar
+        </a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Cards de métricas -->
+  <div class="grid grid-cols-2 gap-4 mb-6">
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm p-6">
+      <div class="flex items-start gap-4">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+          <i data-lucide="activity" class="w-5 h-5 text-blue-500"></i>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-1">Total de sessoes</p>
+          <p class="text-3xl font-black text-gray-900 leading-none">{{ total_sessions }}</p>
+          <p class="text-xs text-gray-400 mt-1">no periodo selecionado</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm p-6">
+      <div class="flex items-start gap-4">
+        <div class="w-10 h-10 rounded-xl bg-ageis-yellow/10 flex items-center justify-center flex-shrink-0">
+          <i data-lucide="clock" class="w-5 h-5 text-ageis-yellow"></i>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-1">Tempo total</p>
+          <p class="text-3xl font-black text-gray-900 leading-none">
+            {{ total_minutes }}<span class="text-lg font-bold text-gray-400 ml-1">min</span>
+          </p>
+          <p class="text-xs text-gray-400 mt-1">de visualizacao acumulada</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela de usuários -->
+  {% if top_users %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm overflow-hidden">
+
+      <div class="px-5 py-4 border-b border-gray-100 bg-gray-50/60">
+        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-gray-400">Ranking</p>
+        <h2 class="text-base font-black text-gray-900 mt-0.5">Usuarios por tempo de visualizacao</h2>
+      </div>
+
+      <!-- Cabeçalho -->
+      <div class="grid px-5 py-3 border-b border-gray-100 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400"
+           style="grid-template-columns: 2.5fr 80px 120px 150px">
+        <span>Usuario</span>
+        <span>Sessoes</span>
+        <span>Tempo total</span>
+        <span>Tempo medio</span>
+      </div>
+
+      {% for u in top_users %}
+        <div class="grid items-center px-5 py-4 border-b border-gray-50 hover:bg-gray-50/60 transition-colors last:border-b-0"
+             style="grid-template-columns: 2.5fr 80px 120px 150px">
+
+          <!-- Usuario -->
+          <div class="flex items-center gap-3">
+            <!-- Posição no ranking -->
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black flex-shrink-0
+              {% if forloop.counter == 1 %}bg-ageis-yellow text-black
+              {% elif forloop.counter == 2 %}bg-gray-200 text-gray-600
+              {% elif forloop.counter == 3 %}bg-orange-100 text-orange-600
+              {% else %}bg-gray-100 text-gray-400{% endif %}">
+              {{ forloop.counter }}
+            </span>
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-ageis-yellow to-orange-400 flex items-center justify-center text-black font-black text-xs flex-shrink-0">
+              {{ u.display_name|slice:":1"|upper }}
+            </div>
+            <span class="text-sm font-bold text-gray-900">{{ u.display_name }}</span>
+          </div>
+
+          <!-- Sessões -->
+          <div>
+            <span class="text-sm font-semibold text-gray-700">{{ u.session_count }}</span>
+          </div>
+
+          <!-- Tempo total -->
+          <div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden max-w-[60px]">
+                {% with max_minutes=top_users.0.total_minutes %}
+                  <div class="h-full bg-ageis-yellow rounded-full"
+                       style="width: {% if max_minutes > 0 %}{{ u.total_minutes|floatformat:0 }}{% else %}0{% endif %}%;
+                              max-width: 100%"></div>
+                {% endwith %}
+              </div>
+              <span class="text-sm font-semibold text-gray-700">{{ u.total_minutes }}min</span>
+            </div>
+          </div>
+
+          <!-- Média -->
+          <div>
+            <span class="text-sm text-gray-500">~{{ u.avg_minutes }}min / sessao</span>
+          </div>
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+  {% else %}
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm py-16 px-6 text-center">
+      <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="bar-chart-2" class="w-7 h-7 text-gray-400"></i>
+      </div>
+      <h3 class="text-base font-black text-gray-900 mb-1">Nenhuma sessao registrada</h3>
+      <p class="text-sm text-gray-500 max-w-xs mx-auto">
+        O rastreamento comeca quando usuarios acessam documentos, formularios ou modulos de treinamento.
+      </p>
+    </div>
+  {% endif %}
+
+</div>
+<script>lucide.createIcons();</script>
+{% endblock app_content %}

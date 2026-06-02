@@ -1,0 +1,57 @@
+<li
+  class="dc-doc-tree__node{% if node.children %} has-children{% endif %}{% if node.key == selected_tree_key %} is-selected{% endif %}{% if node.kind == 'setor' %} is-sector{% endif %}"
+  data-tree-node
+  data-node-key="{{ node.key }}"
+  data-node-kind="{{ node.kind|default:'branch' }}"
+  data-node-title="{{ node.title }}"
+  data-node-caption="{{ node.caption|default:'' }}"
+  data-node-status="{{ node.status|default:'' }}"
+  data-node-meta="{{ node.meta|default:'' }}"
+  data-node-count="{{ node.count|default:'' }}"
+>
+  <div class="dc-doc-tree__row">
+    {% if node.children %}
+      <button
+        type="button"
+        class="dc-doc-tree__toggle{% if node.kind == 'setor' %} dc-doc-tree__toggle--sector{% endif %}"
+        data-tree-toggle
+        aria-expanded="{% if node.expanded %}true{% else %}false{% endif %}"
+        aria-label="Alternar ramo"
+      >
+        <span></span>
+      </button>
+    {% else %}
+      <span class="dc-doc-tree__leaf-indicator"></span>
+    {% endif %}
+
+    <button type="button" class="dc-doc-tree__select{% if node.kind == 'setor' %} dc-doc-tree__select--sector{% endif %}" data-tree-select
+      {% if node.kind == 'documento' and node.detail_url %}
+        data-detail-url="{{ node.detail_url }}"
+        onclick="window.location.href='{{ node.detail_url }}'"
+      {% endif %}>
+      <span class="dc-doc-tree__select-main">
+        <span class="dc-doc-tree__type">{{ node.kind|default:"item" }}</span>
+        <strong>{{ node.title }}</strong>
+      </span>
+      <span class="dc-doc-tree__select-side">
+        {% if node.children %}
+          <span class="dc-doc-tree__pill{% if node.kind == 'setor' %} dc-doc-tree__pill--sector{% endif %}">
+            {{ node.count }}
+          </span>
+        {% else %}
+          {% if node.meta %}
+            <span class="dc-doc-tree__version">{{ node.meta }}</span>
+          {% endif %}
+        {% endif %}
+      </span>
+    </button>
+  </div>
+
+  {% if node.children %}
+    <ul class="dc-doc-tree__children"{% if not node.expanded %} hidden style="display: none;"{% endif %}>
+      {% for node in node.children %}
+        {% include "app/components/document_tree_node.html" with node=node selected_tree_key=selected_tree_key only %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+</li>

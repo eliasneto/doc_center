@@ -1,0 +1,34 @@
+{% extends "app/layouts/authenticated_base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title|default:"Documentos - DocControl" }}{% endblock %}
+
+{% block extra_head %}
+  {% if active_route == "gestao" %}
+    <link rel="stylesheet" href="{% static 'css/app/system-manager-documents.css' %}?v=20260531">
+  {% else %}
+    <link rel="stylesheet" href="{% static 'css/app/documents-tree.css' %}?v=20260531b">
+  {% endif %}
+{% endblock %}
+
+{% block app_content %}
+  {% if active_route == "gestao" %}
+    {% if system_manager_document_reader %}
+      {% include "app/components/system_manager_document_reader.html" %}
+    {% elif system_manager_document_create_form %}
+      {% include "app/components/system_manager_document_create.html" %}
+    {% else %}
+      {% include "app/components/system_manager_documents_workspace.html" %}
+    {% endif %}
+  {% else %}
+    {% include "app/components/document_tree_explorer.html" %}
+  {% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if active_route == "gestao" %}
+    <script src="{% static 'js/app/system-manager-documents.js' %}"></script>
+  {% else %}
+    <script src="{% static 'js/app/documents-tree.js' %}?v=20260601"></script>
+  {% endif %}
+{% endblock %}

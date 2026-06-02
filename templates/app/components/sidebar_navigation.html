@@ -1,0 +1,41 @@
+{% for section in navigation_sections %}
+
+  <!-- Label da seção -->
+  <p class="text-[10px] uppercase text-gray-600 font-extrabold px-4 py-3 tracking-widest"
+     style="font-style:normal">
+    {{ section.title }}
+  </p>
+
+  <!-- Links da seção -->
+  {% for item in section.items %}
+    <a
+      href="{{ item.url|default:'#' }}"
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group no-underline
+             {% if item.key == active_route %}sidebar-link-active{% else %}text-gray-400 hover:bg-white/5 hover:text-white{% endif %}
+             {% if item.state == 'future' %}opacity-40 pointer-events-none{% endif %}"
+      style="font-style:normal;text-decoration:none"
+      {% if item.state == 'future' %}aria-disabled="true"{% endif %}
+    >
+      <i data-lucide="{{ item.icon|default:'circle' }}"
+         class="w-5 h-5 flex-shrink-0 {% if item.key != active_route %}group-hover:scale-110 transition-transform{% endif %}"></i>
+      <span class="text-sm font-semibold" style="font-style:normal">{{ item.label }}</span>
+      {% if item.badge %}
+        <span class="ml-auto bg-white/10 text-gray-400 rounded-full font-bold uppercase border border-white/5"
+          style="font-size:0.5rem;padding:0.15rem 0.5rem;letter-spacing:0.1em;font-style:normal">
+          {{ item.badge }}
+        </span>
+      {% endif %}
+    </a>
+  {% endfor %}
+
+{% empty %}
+  <p class="text-[10px] uppercase text-gray-600 font-extrabold px-4 py-3 tracking-widest" style="font-style:normal">Menu</p>
+  <a href="/app/" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group text-gray-400 hover:bg-white/5 hover:text-white" style="font-style:normal;text-decoration:none">
+    <i data-lucide="layout-dashboard" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+    <span class="text-sm font-semibold" style="font-style:normal">Dashboard</span>
+  </a>
+  <a href="/app/documents/" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group text-gray-400 hover:bg-white/5 hover:text-white" style="font-style:normal;text-decoration:none">
+    <i data-lucide="file-text" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+    <span class="text-sm font-semibold" style="font-style:normal">Documentos</span>
+  </a>
+{% endfor %}

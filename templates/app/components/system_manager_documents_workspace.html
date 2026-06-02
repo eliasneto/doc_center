@@ -1,0 +1,268 @@
+<script>
+function dcToggleWorkflow(btn) {
+  var menu = btn.nextElementSibling;
+  var isOpen = menu.style.display !== 'none';
+  // Fecha todos os outros menus abertos
+  document.querySelectorAll('.dc-workflow-menu').forEach(function(m) { m.style.display = 'none'; });
+  if (!isOpen) menu.style.display = 'block';
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.dc-workflow-wrap')) {
+    document.querySelectorAll('.dc-workflow-menu').forEach(function(m) { m.style.display = 'none'; });
+  }
+});
+</script>
+
+<section class="dc-sm-documents">
+  {% with gestao_active_sub="documents" %}
+    {% include "app/components/gestao_subnav.html" %}
+  {% endwith %}
+
+  {% if messages %}
+    {% for message in messages %}
+      <div style="margin:0.75rem 1.5rem 0;padding:0.75rem 1rem;border-radius:0.75rem;font-size:0.875rem;font-weight:600;
+        {% if message.tags == 'error' %}background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;
+        {% else %}background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+  <header class="dc-sm-documents__hero">
+    <div class="dc-sm-documents__hero-copy">
+      <span class="dc-sm-documents__eyebrow">{{ documents_eyebrow|default:"Gestao" }}</span>
+      <h1>{{ documents_title|default:"Gerenciador de documentos internos" }}</h1>
+      <p>
+        {{ documents_subtitle|default:"Consulte os documentos internos por status e tipo principal e mantenha o cadastro centralizado na aplicacao." }}
+      </p>
+    </div>
+
+    <div class="dc-sm-documents__hero-actions">
+      <div class="dc-sm-documents__hero-badges">
+        <span>{{ documents_badge_primary|default:"Operacao interna" }}</span>
+        <span>{{ documents_badge_secondary|default:"Listagem administrativa" }}</span>
+      </div>
+      <a
+        href="{{ system_manager_create_url }}{% if system_manager_selected_folder %}?document_type={{ system_manager_selected_folder }}{% endif %}"
+        class="dc-sm-documents__cta"
+      >
+        Criar documento
+      </a>
+    </div>
+  </header>
+
+  <section class="dc-sm-documents__metrics" aria-label="Resumo da operacao">
+    <article class="dc-sm-documents__metric-card">
+      <span class="dc-sm-documents__metric-label">Registros exibidos</span>
+      <strong class="dc-sm-documents__metric-value">{{ system_manager_documents|length }}</strong>
+      <p class="dc-sm-documents__metric-copy">Documentos internos visiveis no recorte atual.</p>
+    </article>
+
+    <article class="dc-sm-documents__metric-card">
+      <span class="dc-sm-documents__metric-label">Tipos no recorte</span>
+      <strong class="dc-sm-documents__metric-value">{{ system_manager_document_tree|length }}</strong>
+      <p class="dc-sm-documents__metric-copy">Tipos principais com pelo menos um documento no filtro aplicado.</p>
+    </article>
+
+    <article class="dc-sm-documents__metric-card">
+      <span class="dc-sm-documents__metric-label">Tipos catalogados</span>
+      <strong class="dc-sm-documents__metric-value">{{ system_manager_filter_type_options|length|add:"-1" }}</strong>
+      <p class="dc-sm-documents__metric-copy">Tipos principais disponiveis para criacao e filtragem.</p>
+    </article>
+  </section>
+
+  <section class="dc-sm-documents__panel dc-sm-documents__panel--main dc-sm-documents__panel--full">
+      <div class="dc-sm-documents__panel-header">
+        <div>
+          <span class="dc-sm-documents__panel-kicker">Filtro administrativo</span>
+          <h2>Grade de documentos</h2>
+        </div>
+        <span class="dc-sm-documents__panel-badge">{{ documents_summary_label|default:"Tipos, subcategorias e documentos internos" }}</span>
+      </div>
+
+      <form method="get" action="{{ system_manager_list_url }}" class="dc-sm-documents__filters">
+        <div class="dc-sm-documents__filter-field">
+          <label for="system-manager-filter-status">Status</label>
+          <select id="system-manager-filter-status" name="status">
+            {% for option in system_manager_filter_status_options %}
+              <option value="{{ option.value }}"{% if option.value == system_manager_selected_status %} selected{% endif %}>
+                {{ option.label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="dc-sm-documents__filter-field">
+          <label for="system-manager-filter-sector">Setor</label>
+          <select id="system-manager-filter-sector" name="sector">
+            {% for option in system_manager_filter_sector_options %}
+              <option value="{{ option.value }}"{% if option.value|stringformat:"s" == system_manager_selected_sector %} selected{% endif %}>
+                {{ option.label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="dc-sm-documents__filter-field">
+          <label for="system-manager-filter-folder">Pasta</label>
+          <select id="system-manager-filter-folder" name="folder">
+            {% for option in system_manager_filter_folder_options %}
+              <option value="{{ option.value }}"{% if option.value|stringformat:"s" == system_manager_selected_folder %} selected{% endif %}>
+                {{ option.label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="dc-sm-documents__filter-actions">
+          <button type="submit" class="dc-sm-documents__button dc-sm-documents__button--primary">Aplicar filtros</button>
+          <a href="{{ system_manager_list_url }}" class="dc-sm-documents__button dc-sm-documents__button--ghost">Limpar</a>
+        </div>
+      </form>
+
+      {% if system_manager_documents %}
+        <div class="dc-sm-documents__table" role="table" aria-label="Documentos internos">
+          <div class="dc-sm-documents__table-head" role="row">
+            <span role="columnheader">Documento</span>
+            <span role="columnheader">Pasta</span>
+            <span role="columnheader">Status</span>
+            <span role="columnheader">Versao</span>
+            <span role="columnheader">Criado por</span>
+            <span role="columnheader">Criado em</span>
+            <span role="columnheader">Ultima atualizacao</span>
+          </div>
+
+          <div class="dc-sm-documents__table-body" role="rowgroup">
+            {% for document in system_manager_documents %}
+              <article class="dc-sm-documents__row" role="row">
+                <div class="dc-sm-documents__cell dc-sm-documents__cell--document" role="cell">
+                  <span class="dc-sm-documents__cell-label">Documento</span>
+                  <strong>{{ document.title }}</strong>
+                  <span class="dc-sm-documents__cell-meta">Criado por {{ document.created_by_name }}</span>
+                  <div style="display:flex;gap:0.375rem;margin-top:0.5rem;flex-wrap:wrap">
+                    <a href="{% url 'gestao-document-preview' document.id %}"
+                       style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:600;color:#3b5bdb;text-decoration:none;padding:0.25rem 0.625rem;border:1px solid #c5d0e6;border-radius:0.5rem;background:#f0f4ff;transition:background 0.15s"
+                       onmouseover="this.style.background='#e0e7ff'" onmouseout="this.style.background='#f0f4ff'">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      Visualizar
+                    </a>
+                    {% if document.status == "rascunho" %}
+                    <a href="{% url 'gestao-document-edit' document.id %}"
+                       style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:600;color:#0F0F0F;text-decoration:none;padding:0.25rem 0.625rem;border:1px solid #d1d5db;border-radius:0.5rem;background:#f8fafc;transition:background 0.15s"
+                       onmouseover="this.style.background='#e8edf5'" onmouseout="this.style.background='#f8fafc'">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      Editar
+                    </a>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="dc-sm-documents__cell" role="cell">
+                  <span class="dc-sm-documents__cell-label">Pasta</span>
+                  <span>{{ document.folder_path|default:"Sem pasta" }}</span>
+                </div>
+
+                <div class="dc-sm-documents__cell" role="cell">
+                  <span class="dc-sm-documents__cell-label">Status</span>
+                  <!-- Status clicável com dropdown de ações -->
+                  <div class="dc-workflow-wrap" style="position:relative;display:inline-block">
+                    <button type="button"
+                      onclick="dcToggleWorkflow(this)"
+                      class="dc-sm-documents__status is-{{ document.status }}"
+                      style="cursor:pointer;border:none;background:inherit;display:inline-flex;align-items:center;gap:4px">
+                      {{ document.status_label }}
+                      <svg width="8" height="5" viewBox="0 0 8 5" fill="currentColor" style="opacity:0.6"><path d="M0 0l4 5 4-5z"/></svg>
+                    </button>
+                    <div class="dc-workflow-menu" style="display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:200;background:white;border:1px solid #e2e8f0;border-radius:0.75rem;padding:0.375rem;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:200px">
+
+                      {% if document.status == "rascunho" %}
+                        <!-- Rascunho → todos podem solicitar publicação -->
+                        <form method="post" action="{% url 'document-request-publication' document.id %}">
+                          {% csrf_token %}
+                          <button type="submit" style="display:flex;align-items:center;gap:6px;width:100%;padding:0.5rem 0.75rem;border:none;background:none;border-radius:0.5rem;font-size:0.8125rem;font-weight:600;color:#3182ce;cursor:pointer;text-align:left" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='none'">
+                            <span>→</span> Solicitar publicacao
+                          </button>
+                        </form>
+
+                      {% elif document.status == "aguardando_aprovacao" and document.pending_action == "publication" %}
+                        <!-- Aguardando publicação → Analista/Admin aprovam -->
+                        {% if user_can_publish %}
+                          <form method="post" action="{% url 'document-approve-publication' document.id %}">
+                            {% csrf_token %}
+                            <button type="submit" style="display:flex;align-items:center;gap:6px;width:100%;padding:0.5rem 0.75rem;border:none;background:none;border-radius:0.5rem;font-size:0.8125rem;font-weight:600;color:#1a7a46;cursor:pointer;text-align:left" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='none'">
+                              <span>✓</span> Aprovar e publicar
+                            </button>
+                          </form>
+                        {% else %}
+                          <p style="padding:0.5rem 0.75rem;font-size:0.75rem;color:#8f9cbc;margin:0">Aguardando aprovacao de Analista</p>
+                        {% endif %}
+
+                      {% elif document.status == "publicado" %}
+                        <!-- Publicado → todos podem solicitar retirada -->
+                        <form method="post" action="{% url 'document-request-unpublish' document.id %}">
+                          {% csrf_token %}
+                          <button type="submit" style="display:flex;align-items:center;gap:6px;width:100%;padding:0.5rem 0.75rem;border:none;background:none;border-radius:0.5rem;font-size:0.8125rem;font-weight:600;color:#c05621;cursor:pointer;text-align:left" onmouseover="this.style.background='#fff7ed'" onmouseout="this.style.background='none'">
+                            <span>↩</span> Solicitar retirada
+                          </button>
+                        </form>
+
+                      {% elif document.status == "aguardando_aprovacao" and document.pending_action == "unpublish" %}
+                        <!-- Aguardando retirada → Analista/Admin aprovam -->
+                        {% if user_can_publish %}
+                          <form method="post" action="{% url 'document-approve-unpublish' document.id %}">
+                            {% csrf_token %}
+                            <button type="submit" style="display:flex;align-items:center;gap:6px;width:100%;padding:0.5rem 0.75rem;border:none;background:none;border-radius:0.5rem;font-size:0.8125rem;font-weight:600;color:#c05621;cursor:pointer;text-align:left" onmouseover="this.style.background='#fff7ed'" onmouseout="this.style.background='none'">
+                              <span>✓</span> Aprovar retirada
+                            </button>
+                          </form>
+                        {% else %}
+                          <p style="padding:0.5rem 0.75rem;font-size:0.75rem;color:#8f9cbc;margin:0">Aguardando aprovacao de Analista</p>
+                        {% endif %}
+                      {% endif %}
+
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dc-sm-documents__cell" role="cell">
+                  <span class="dc-sm-documents__cell-label">Versao</span>
+                  <span>{{ document.current_version_label }}</span>
+                </div>
+
+                <div class="dc-sm-documents__cell" role="cell">
+                  <span class="dc-sm-documents__cell-label">Criado por</span>
+                  <span>{{ document.created_by_name }}</span>
+                </div>
+
+                <div class="dc-sm-documents__cell" role="cell">
+                  <span class="dc-sm-documents__cell-label">Criado em</span>
+                  <span>{{ document.created_at|date:"d/m/Y H:i" }}</span>
+                </div>
+
+                <div class="dc-sm-documents__cell" role="cell">
+                  <span class="dc-sm-documents__cell-label">Ultima atualizacao</span>
+                  <span>{{ document.updated_at|date:"d/m/Y H:i" }}</span>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <div class="dc-sm-documents__empty-state">
+          <span class="dc-sm-documents__empty-icon">DOC</span>
+          <h3>Nenhum documento encontrado</h3>
+          <p>
+            Ajuste os filtros para ampliar o recorte atual ou crie um novo documento para iniciar o fluxo interno em rascunho.
+          </p>
+          <div class="dc-sm-documents__empty-actions">
+            <a
+              href="{{ system_manager_create_url }}{% if system_manager_selected_folder %}?document_type={{ system_manager_selected_folder }}{% endif %}"
+              class="dc-sm-documents__button dc-sm-documents__button--primary"
+            >
+              Criar documento
+            </a>
+            <a href="{{ system_manager_list_url }}" class="dc-sm-documents__button dc-sm-documents__button--ghost">Remover filtros</a>
+          </div>
+        </div>
+      {% endif %}
+  </section>
+</section>

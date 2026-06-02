@@ -1,0 +1,144 @@
+{% extends "app/layouts/authenticated_base.html" %}
+
+{% block app_content %}
+{% with gestao_active_sub="forms" %}
+  {% include "app/components/gestao_subnav.html" %}
+{% endwith %}
+
+<div class="max-w-5xl mx-auto px-6 py-8">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-4 mb-8">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-[0.15em] text-ageis-yellow mb-1">Gestao / Formulario</p>
+      <h1 class="text-2xl font-black text-gray-900 tracking-tight">Formularios internos</h1>
+      <p class="text-sm text-gray-500 mt-1">Crie, edite e publique formularios para coleta de informacoes dos usuarios.</p>
+    </div>
+    <a href="{{ gestao_form_create_url }}"
+       class="flex items-center gap-2 px-5 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-opacity flex-shrink-0 mt-1"
+       style="text-decoration:none">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      Criar formulario
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="flex items-center gap-3 bg-green-50 border border-green-100 rounded-2xl px-4 py-3 mb-4 text-sm font-semibold text-green-700">
+        <i data-lucide="check-circle" class="w-4 h-4 flex-shrink-0"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if forms %}
+    <!-- Tabela -->
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm overflow-hidden">
+
+      <!-- Cabeçalho da tabela -->
+      <div class="grid px-5 py-3 bg-gray-50 border-b border-gray-100 text-[10px] font-black uppercase tracking-[0.15em] text-gray-400"
+           style="grid-template-columns: 1fr 120px 70px 70px 100px 120px">
+        <span>Formulario</span>
+        <span>Pasta</span>
+        <span>Campos</span>
+        <span>Respostas</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+
+      <!-- Linhas -->
+      {% for form in forms %}
+        <div class="grid items-center px-5 py-4 border-b border-gray-50 hover:bg-gray-50/60 transition-colors last:border-b-0"
+             style="grid-template-columns: 1fr 120px 70px 70px 100px 120px">
+
+          <!-- Nome -->
+          <div>
+            <p class="text-sm font-bold text-gray-900">{{ form.title }}</p>
+            {% if form.allow_multiple_responses %}
+              <span class="text-[9px] font-black uppercase tracking-widest text-gray-400">Multiplas respostas</span>
+            {% endif %}
+          </div>
+
+          <!-- Pasta -->
+          <div>
+            <span class="text-xs text-gray-500">{{ form.folder_path|default:"—" }}</span>
+          </div>
+
+          <!-- Campos -->
+          <div>
+            <span class="text-sm font-semibold text-gray-700">{{ form.field_count }}</span>
+          </div>
+
+          <!-- Respostas -->
+          <div>
+            <span class="text-sm font-semibold text-gray-700">{{ form.response_count }}</span>
+          </div>
+
+          <!-- Status -->
+          <div>
+            {% if form.status == "publicado" %}
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-green-700 bg-green-50 border border-green-100 rounded-full px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>
+                Publicado
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-gray-500 bg-gray-100 border border-gray-200 rounded-full px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-gray-400 inline-block"></span>
+                Rascunho
+              </span>
+            {% endif %}
+          </div>
+
+          <!-- Ações -->
+          <div class="flex items-center justify-end gap-2">
+            {% if form.status == "rascunho" %}
+              <a href="{% url 'gestao-form-edit' form.id %}"
+                 class="text-xs font-bold text-gray-500 hover:text-gray-800 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+                 style="text-decoration:none">
+                Editar
+              </a>
+            {% endif %}
+            <form method="post" action="{% url 'gestao-form-publish' form.id %}" style="display:inline">
+              {% csrf_token %}
+              <button type="submit"
+                class="text-xs font-bold px-3 py-1.5 rounded-lg transition-colors
+                  {% if form.status == 'publicado' %}text-red-500 hover:bg-red-50{% else %}text-ageis-yellow bg-ageis-yellow/10 hover:bg-ageis-yellow/20{% endif %}">
+                {% if form.status == "publicado" %}Despublicar{% else %}Publicar{% endif %}
+              </button>
+            </form>
+            {% if form.response_count > 0 %}
+              <a href="{% url 'gestao-form-responses' form.id %}"
+                 class="text-xs font-bold text-blue-500 hover:text-blue-700 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors"
+                 style="text-decoration:none">
+                Respostas
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+
+    </div>
+
+  {% else %}
+    <!-- Estado vazio -->
+    <div class="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm py-16 px-6 text-center">
+      <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="clipboard-list" class="w-7 h-7 text-gray-400"></i>
+      </div>
+      <h3 class="text-base font-black text-gray-900 mb-1">Nenhum formulario cadastrado</h3>
+      <p class="text-sm text-gray-500 mb-6 max-w-xs mx-auto">
+        Crie o primeiro formulario para comecar a coletar informacoes dos usuarios.
+      </p>
+      <a href="{{ gestao_form_create_url }}"
+         class="inline-flex items-center gap-2 px-5 py-3 bg-ageis-yellow text-black font-black text-sm uppercase italic rounded-2xl hover:opacity-90 transition-opacity"
+         style="text-decoration:none">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        Criar primeiro formulario
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+
+<script>lucide.createIcons();</script>
+{% endblock app_content %}
