@@ -99,7 +99,7 @@ class UserCreateForm(forms.ModelForm):
     password = forms.CharField(
         label="Senha",
         widget=forms.PasswordInput,
-        help_text="Minimo 4 caracteres.",
+        help_text="Minimo 8 caracteres, sem ser inteiramente numerica ou muito comum.",
     )
     password_confirm = forms.CharField(
         label="Confirmar senha",

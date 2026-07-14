@@ -20,7 +20,28 @@ def _active_users_queryset():
 class DocumentAdminForm(forms.ModelForm):
     class Meta:
         model = Document
-        fields = "__all__"
+        fields = (
+            "title",
+            "document_code",
+            "description",
+            "sector",
+            "folder",
+            "owner",
+            "tags",
+            "expires_at",
+            "review_at",
+            "require_acceptance",
+            "linked_form",
+            "access_groups",
+            "current_content",
+            "status",
+            "pending_action",
+            "slug",
+            "published_at",
+            "publication_requested_at",
+            "created_by",
+            "updated_by",
+        )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

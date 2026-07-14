@@ -1,3 +1,4 @@
+import logging
 import os
 
 from django.contrib.auth import get_user_model
@@ -6,10 +7,7 @@ from django.db.models import Q
 from apps.accounts.models import UserRole
 from apps.accounts.services import sync_staff_flags
 
-DEFAULT_ADMIN_USERNAME = os.getenv("DOCCONTROL_ADMIN_USERNAME", "admin")
-DEFAULT_ADMIN_EMAIL = os.getenv("DOCCONTROL_ADMIN_EMAIL", "admin@doccontrol.local")
-DEFAULT_ADMIN_PASSWORD = os.getenv("DOCCONTROL_ADMIN_PASSWORD", "Admin@123456")
-DEFAULT_ADMIN_FULL_NAME = os.getenv("DOCCONTROL_ADMIN_FULL_NAME", "Administrador DocControl")
+logger = logging.getLogger(__name__)
 
 
 def _find_available_username(UserModel, base_username):
@@ -38,15 +36,26 @@ def ensure_administrator_user():
     ).exists():
         return None, False
 
+    password = os.getenv("DOCCONTROL_ADMIN_PASSWORD")
+    if not password:
+        logger.warning(
+            "DOCCONTROL_ADMIN_PASSWORD nao definida - administrador padrao nao foi criado."
+        )
+        return None, False
+
+    username = os.getenv("DOCCONTROL_ADMIN_USERNAME", "admin")
+    email = os.getenv("DOCCONTROL_ADMIN_EMAIL", "admin@doccontrol.local")
+    full_name = os.getenv("DOCCONTROL_ADMIN_FULL_NAME", "Administrador DocControl")
+
     user = UserModel(
-        username=_find_available_username(UserModel, DEFAULT_ADMIN_USERNAME),
-        email=_find_available_email(UserModel, DEFAULT_ADMIN_EMAIL),
-        full_name=DEFAULT_ADMIN_FULL_NAME,
+        username=_find_available_username(UserModel, username),
+        email=_find_available_email(UserModel, email),
+        full_name=full_name,
         role=UserRole.ADMINISTRATOR,
         is_active=True,
         is_superuser=True,
     )
     sync_staff_flags(user)
-    user.set_password(DEFAULT_ADMIN_PASSWORD)
+    user.set_password(password)
     user.save()
     return user, True

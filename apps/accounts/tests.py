@@ -1,3 +1,6 @@
+import os
+from unittest import mock
+
 from django.contrib.auth import get_user_model
 from django.test import Client
 from django.test import TestCase
@@ -15,6 +18,7 @@ class AdministratorBootstrapTests(TestCase):
     def setUp(self):
         User.objects.all().delete()
 
+    @mock.patch.dict("os.environ", {"DOCCONTROL_ADMIN_PASSWORD": "Senha-Forte-2026"})
     def test_bootstrap_creates_administrator_when_missing(self):
         user, created = ensure_administrator_user()
 
@@ -24,6 +28,7 @@ class AdministratorBootstrapTests(TestCase):
         self.assertTrue(user.is_staff)
         self.assertTrue(user.is_superuser)
 
+    @mock.patch.dict("os.environ", {"DOCCONTROL_ADMIN_PASSWORD": "Senha-Forte-2026"})
     def test_bootstrap_does_not_duplicate_existing_administrator(self):
         first_user, created = ensure_administrator_user()
         second_user, second_created = ensure_administrator_user()
@@ -33,6 +38,16 @@ class AdministratorBootstrapTests(TestCase):
         self.assertIsNone(second_user)
         self.assertEqual(User.objects.filter(role=UserRole.ADMINISTRATOR).count(), 1)
         self.assertEqual(User.objects.filter(pk=first_user.pk).count(), 1)
+
+    @mock.patch.dict("os.environ", {}, clear=False)
+    def test_bootstrap_skips_when_password_not_configured(self):
+        os.environ.pop("DOCCONTROL_ADMIN_PASSWORD", None)
+
+        user, created = ensure_administrator_user()
+
+        self.assertFalse(created)
+        self.assertIsNone(user)
+        self.assertEqual(User.objects.filter(role=UserRole.ADMINISTRATOR).count(), 0)
 
 
 class LoginViewTests(TestCase):
